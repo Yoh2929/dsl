@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="exampleProject" nsURI="https://example.org/exampleProject/exampleProject" nsPrefix="exampleProject">
+  <eClassifiers xsi:type="ecore:EClass" name="Deplacement"/>
+  <eClassifiers xsi:type="ecore:EClass" name="Capteurs"/>
+  <eClassifiers xsi:type="ecore:EClass" name="Robot">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="vitesseActuelle">
+      <eType xsi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="orientation">
+      <eType xsi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Distance">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="valeur">
+      <eType xsi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EFloat"/>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="unite">
+      <eType xsi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Temps">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="valeur">
+      <eType xsi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EFloat"/>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="unite">
+      <eType xsi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Vitesse">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="valeur">
+      <eType xsi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EFloat"/>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="unite">
+      <eType xsi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Angle">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="valeur">
+      <eType xsi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EFloat"/>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="unite">
+      <eType xsi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="UniteDistance">
+    <eLiterals name="mm" literal="mm"/>
+    <eLiterals name="cm" value="1" literal="cm"/>
+    <eLiterals name="m" value="2" literal="m"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="UniteTemps">
+    <eLiterals name="ms" literal="ms"/>
+    <eLiterals name="s" value="1" literal="s"/>
+    <eLiterals name="min" value="2" literal="min"/>
+    <eLiterals name="h" value="3" literal="h"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="UniteVitesse">
+    <eLiterals name="MM_PAR_S" literal="MM_PAR_S"/>
+    <eLiterals name="CM_PAR_S" value="1" literal="CM_PAR_S"/>
+    <eLiterals name="M_PAR_S" value="2" literal="M_PAR_S"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="UniteAngle">
+    <eLiterals name="deg" literal="deg"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Chronometre"/>
+</ecore:EPackage>

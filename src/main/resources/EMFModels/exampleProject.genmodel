@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<genmodel:GenModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:genmodel="http://www.eclipse.org/emf/2002/GenModel" modelDirectory="src" modelName="exampleProject" complianceLevel="21.0" copyrightFields="false">
+  <genPackages prefix="ExampleProject" basePackage="org.example">
+    <ecorePackage href="exampleProject.ecore#/"/>
+    <genEnums typeSafeEnumCompatible="false">
+      <ecoreEnum href="exampleProject.ecore#//UniteDistance"/>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//UniteDistance/mm"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//UniteDistance/cm"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//UniteDistance/m"/>
+      </genEnumLiterals>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false">
+      <ecoreEnum href="exampleProject.ecore#//UniteTemps"/>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//UniteTemps/ms"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//UniteTemps/s"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//UniteTemps/min"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//UniteTemps/h"/>
+      </genEnumLiterals>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false">
+      <ecoreEnum href="exampleProject.ecore#//UniteVitesse"/>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//UniteVitesse/MM_PAR_S"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//UniteVitesse/CM_PAR_S"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//UniteVitesse/M_PAR_S"/>
+      </genEnumLiterals>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false">
+      <ecoreEnum href="exampleProject.ecore#//UniteAngle"/>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//UniteAngle/deg"/>
+      </genEnumLiterals>
+    </genEnums>
+    <genClasses>
+      <ecoreClass href="exampleProject.ecore#//Deplacement"/>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="exampleProject.ecore#//Capteurs"/>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="exampleProject.ecore#//Robot"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Robot/vitesseActuelle"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Robot/orientation"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="exampleProject.ecore#//Distance"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Distance/valeur"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Distance/unite"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="exampleProject.ecore#//Temps"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Temps/valeur"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Temps/unite"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="exampleProject.ecore#//Vitesse"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Vitesse/valeur"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Vitesse/unite"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="exampleProject.ecore#//Angle"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Angle/valeur"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Angle/unite"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="exampleProject.ecore#//Chronometre"/>
+    </genClasses>
+  </genPackages>
+</genmodel:GenModel>
