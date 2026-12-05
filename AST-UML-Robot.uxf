@@ -59,7 +59,7 @@ bg=BLACK</panel_attributes>
       <w>90</w>
       <h>36</h>
     </coordinates>
-    <panel_attributes>Paramètre
+    <panel_attributes>Parameter
 bg=BLACK</panel_attributes>
     <additional_attributes/>
   </element>
@@ -119,7 +119,7 @@ bg=BLACK</panel_attributes>
       <w>81</w>
       <h>36</h>
     </coordinates>
-    <panel_attributes>Speed
+    <panel_attributes>SetSpeed
 bg=BLACK</panel_attributes>
     <additional_attributes/>
   </element>
@@ -134,7 +134,8 @@ bg=BLACK</panel_attributes>
     <panel_attributes>&lt;&lt;enumeration&gt;&gt;
 RotationDirection
 --
--CLOCK</panel_attributes>
+CLOCKWISE
+COUNTER_CLOCKWISE</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
@@ -204,7 +205,7 @@ bg=BLACK</panel_attributes>
       <w>90</w>
       <h>36</h>
     </coordinates>
-    <panel_attributes>Fonction
+    <panel_attributes>FunctionDef
 bg=BLACK</panel_attributes>
     <additional_attributes/>
   </element>
@@ -259,7 +260,23 @@ bg=BLACK</panel_attributes>
 bg=BLACK
 --
 -name: String
--type: String</panel_attributes>
+-type: Type</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>990</x>
+      <y>126</y>
+      <w>144</w>
+      <h>90</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;enumeration&gt;&gt;
+Type
+--
+NUMBER
+BOOLEAN
+VOID</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
@@ -362,7 +379,7 @@ bg=BLACK</panel_attributes>
       <w>99</w>
       <h>36</h>
     </coordinates>
-    <panel_attributes>VariableAssign
+    <panel_attributes>Assignment
 bg=BLACK</panel_attributes>
     <additional_attributes/>
   </element>
@@ -374,7 +391,7 @@ bg=BLACK</panel_attributes>
       <w>99</w>
       <h>36</h>
     </coordinates>
-    <panel_attributes>FonctionCall
+    <panel_attributes>FunctionCall
 bg=BLACK</panel_attributes>
     <additional_attributes/>
   </element>
@@ -590,25 +607,48 @@ style=wordwrap</panel_attributes>
   <element>
     <id>UMLClass</id>
     <coordinates>
-      <x>972</x>
-      <y>360</y>
-      <w>81</w>
+      <x>855</x>
+      <y>603</y>
+      <w>117</w>
       <h>36</h>
     </coordinates>
-    <panel_attributes>Timestamp
+    <panel_attributes>TimeSensor
 bg=BLACK</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>999</x>
-      <y>315</y>
+      <x>891</x>
+      <y>567</y>
       <w>27</w>
-      <h>63</h>
+      <h>54</h>
     </coordinates>
     <panel_attributes>lt=&lt;&lt;-</panel_attributes>
-    <additional_attributes>10.0;10.0;10.0;50.0</additional_attributes>
+    <additional_attributes>10.0;10.0;10.0;40.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>981</x>
+      <y>603</y>
+      <w>126</w>
+      <h>36</h>
+    </coordinates>
+    <panel_attributes>DistanceSensor
+bg=BLACK</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>1035</x>
+      <y>567</y>
+      <w>27</w>
+      <h>54</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;40.0</additional_attributes>
   </element>
   <element>
     <id>UMLClass</id>
@@ -630,7 +670,7 @@ bg=BLACK</panel_attributes>
       <w>90</w>
       <h>36</h>
     </coordinates>
-    <panel_attributes>Variable
+    <panel_attributes>VariableRef
 bg=BLACK</panel_attributes>
     <additional_attributes/>
   </element>
@@ -653,7 +693,7 @@ bg=BLACK</panel_attributes>
       <w>108</w>
       <h>36</h>
     </coordinates>
-    <panel_attributes>Litteral
+    <panel_attributes>Literal
 bg=BLACK</panel_attributes>
     <additional_attributes/>
   </element>
@@ -676,11 +716,11 @@ bg=BLACK</panel_attributes>
       <w>99</w>
       <h>54</h>
     </coordinates>
-    <panel_attributes>NumberLit
+    <panel_attributes>NumberLiteral
 bg=BLACK
 --
 -value: double
--sign: String</panel_attributes>
+</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
@@ -691,7 +731,7 @@ bg=BLACK
       <w>99</w>
       <h>54</h>
     </coordinates>
-    <panel_attributes>BooleanLit
+    <panel_attributes>BooleanLiteral
 bg=BLACK
 --
 -value: boolean</panel_attributes>
@@ -727,10 +767,11 @@ bg=BLACK
       <w>126</w>
       <h>63</h>
     </coordinates>
-    <panel_attributes>BooleanExpr
+    <panel_attributes>UnaryExpression
 bg=BLACK
 --
--comparator: String</panel_attributes>
+-operator: UnaryOperator
+-operand: Expression</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
@@ -763,10 +804,12 @@ bg=BLACK
       <w>117</w>
       <h>63</h>
     </coordinates>
-    <panel_attributes>BinarOperation
+    <panel_attributes>BinaryExpression
 bg=BLACK
 --
--operator: String</panel_attributes>
+-left: Expression
+-right: Expression
+-operator: BinaryOperator</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
@@ -788,35 +831,10 @@ bg=BLACK
       <w>117</w>
       <h>63</h>
     </coordinates>
-    <panel_attributes>UnitValue
+    <panel_attributes>UnitCast
 bg=BLACK
 --
--unit: String</panel_attributes>
-    <additional_attributes/>
-  </element>
-  <element>
-    <id>Relation</id>
-    <coordinates>
-      <x>657</x>
-      <y>567</y>
-      <w>27</w>
-      <h>63</h>
-    </coordinates>
-    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
-    <additional_attributes>10.0;10.0;10.0;50.0</additional_attributes>
-  </element>
-  <element>
-    <id>UMLClass</id>
-    <coordinates>
-      <x>603</x>
-      <y>612</y>
-      <w>117</w>
-      <h>63</h>
-    </coordinates>
-    <panel_attributes>LogicalExpr
-bg=BLACK
---
--operator: String</panel_attributes>
+-unit: Unit</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
@@ -849,32 +867,6 @@ bg=BLACK</panel_attributes>
     <id>Relation</id>
     <coordinates>
       <x>558</x>
-      <y>567</y>
-      <w>27</w>
-      <h>63</h>
-    </coordinates>
-    <panel_attributes>lt=&lt;&lt;&lt;&lt;-
-fg=BLACK
-bg=BLACK</panel_attributes>
-    <additional_attributes>10.0;50.0;10.0;10.0</additional_attributes>
-  </element>
-  <element>
-    <id>Relation</id>
-    <coordinates>
-      <x>621</x>
-      <y>567</y>
-      <w>27</w>
-      <h>63</h>
-    </coordinates>
-    <panel_attributes>lt=&lt;&lt;&lt;&lt;-
-fg=BLACK
-bg=BLACK</panel_attributes>
-    <additional_attributes>10.0;50.0;10.0;10.0</additional_attributes>
-  </element>
-  <element>
-    <id>Relation</id>
-    <coordinates>
-      <x>693</x>
       <y>567</y>
       <w>27</w>
       <h>63</h>
@@ -962,18 +954,6 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>603</x>
-      <y>576</y>
-      <w>54</w>
-      <h>27</h>
-    </coordinates>
-    <panel_attributes>left
-style=wordwrap</panel_attributes>
-    <additional_attributes/>
-  </element>
-  <element>
-    <id>Text</id>
-    <coordinates>
       <x>477</x>
       <y>576</y>
       <w>54</w>
@@ -987,18 +967,6 @@ style=wordwrap</panel_attributes>
     <id>Text</id>
     <coordinates>
       <x>567</x>
-      <y>576</y>
-      <w>54</w>
-      <h>27</h>
-    </coordinates>
-    <panel_attributes>right
-style=wordwrap</panel_attributes>
-    <additional_attributes/>
-  </element>
-  <element>
-    <id>Text</id>
-    <coordinates>
-      <x>702</x>
       <y>576</y>
       <w>54</w>
       <h>27</h>
@@ -1028,7 +996,7 @@ style=wordwrap</panel_attributes>
       <h>108</h>
     </coordinates>
     <panel_attributes>&lt;&lt;enumeration&gt;&gt;
-MouvementDirection
+    MoveDirection
 --
 - FORWARD
 - BACKWARD
@@ -1234,6 +1202,65 @@ style=wordwrap</panel_attributes>
       <h>27</h>
     </coordinates>
     <panel_attributes>value
+style=wordwrap</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>333</x>
+      <y>729</y>
+      <w>126</w>
+      <h>90</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;enumeration&gt;&gt;
+UnaryOperator
+--
+NOT
+MINUS</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>477</x>
+      <y>729</y>
+      <w>216</w>
+      <h>144</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;enumeration&gt;&gt;
+BinaryOperator
+--
+ADD, SUB, MUL, DIV
+LT, GT, LE, GE
+EQ, NE, AND, OR</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>729</x>
+      <y>729</y>
+      <w>117</w>
+      <h>90</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;enumeration&gt;&gt;
+Unit
+--
+MM
+CM
+M</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Text</id>
+    <coordinates>
+      <x>36</x>
+      <y>891</y>
+      <w>1071</w>
+      <h>72</h>
+    </coordinates>
+    <panel_attributes>BinaryExpression covers arithmetic, comparison and logical operators; its operator determines the category. UnitCast converts distances (mm, cm, m). Speed values use the selected distance unit per second; rotation angles are degrees; TimeSensor returns milliseconds. VOID is only a function return type.
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>

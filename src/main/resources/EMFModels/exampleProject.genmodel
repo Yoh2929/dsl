@@ -146,13 +146,13 @@
     <genClasses>
       <ecoreClass href="exampleProject.ecore#//IfStatement"/>
       <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//IfStatement/Block"/>
+        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//IfStatement/thenBlock"/>
       </genFeatures>
       <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//IfStatement/Block.1"/>
+        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//IfStatement/elseBlock"/>
       </genFeatures>
       <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//IfStatement/Expression"/>
+        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//IfStatement/condition"/>
       </genFeatures>
     </genClasses>
     <genClasses>
@@ -263,13 +263,13 @@
     <genClasses>
       <ecoreClass href="exampleProject.ecore#//BinaryExpression"/>
       <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//BinaryExpression/Expression"/>
+        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//BinaryExpression/left"/>
       </genFeatures>
       <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//BinaryExpression/Expression.1"/>
+        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//BinaryExpression/right"/>
       </genFeatures>
       <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//BinaryExpression/BinaryOperator"/>
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//BinaryExpression/operator"/>
       </genFeatures>
     </genClasses>
     <genClasses>

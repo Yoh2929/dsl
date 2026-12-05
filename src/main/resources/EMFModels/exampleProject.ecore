@@ -29,9 +29,9 @@
   <eClassifiers xsi:type="ecore:EClass" name="Statement" abstract="true"/>
   <eClassifiers xsi:type="ecore:EClass" name="RobotCommand" abstract="true" eSuperTypes="//Statement"/>
   <eClassifiers xsi:type="ecore:EClass" name="IfStatement" eSuperTypes="//Statement">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="Block" lowerBound="1" eType="//Block" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="Block" eType="//Block" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="Expression" lowerBound="1" eType="//Expression" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="thenBlock" lowerBound="1" eType="//Block" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="elseBlock" eType="//Block" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="condition" lowerBound="1" eType="//Expression" containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Loop" eSuperTypes="//Statement">
     <eStructuralFeatures xsi:type="ecore:EReference" name="Block" lowerBound="1" eType="//Block" containment="true"/>
@@ -96,9 +96,9 @@
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="UnaryOperator" eType="//UnaryOperator"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="BinaryExpression" eSuperTypes="//Expression">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="Expression" lowerBound="1" eType="//Expression" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="Expression" lowerBound="1" eType="//Expression" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="BinaryOperator" eType="//BinaryOperator"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="left" lowerBound="1" eType="//Expression" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="right" lowerBound="1" eType="//Expression" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="operator" eType="//BinaryOperator"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="TimeSensor" eSuperTypes="//SensorRead"/>
   <eClassifiers xsi:type="ecore:EClass" name="DistanceSensor" eSuperTypes="//SensorRead"/>
