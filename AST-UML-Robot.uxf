@@ -260,7 +260,7 @@ bg=BLACK</panel_attributes>
 bg=BLACK
 --
 -name: String
--type: Type</panel_attributes>
+-type: ValueType</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
@@ -272,11 +272,10 @@ bg=BLACK
       <h>90</h>
     </coordinates>
     <panel_attributes>&lt;&lt;enumeration&gt;&gt;
-Type
+ValueType
 --
 NUMBER
-BOOLEAN
-VOID</panel_attributes>
+BOOLEAN</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
@@ -1253,6 +1252,22 @@ M</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>855</x>
+      <y>729</y>
+      <w>144</w>
+      <h>90</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;enumeration&gt;&gt;
+ReturnType
+--
+NUMBER
+BOOLEAN
+VOID</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
     <id>Text</id>
     <coordinates>
       <x>36</x>
@@ -1260,7 +1275,7 @@ M</panel_attributes>
       <w>1071</w>
       <h>72</h>
     </coordinates>
-    <panel_attributes>BinaryExpression covers arithmetic, comparison and logical operators; its operator determines the category. UnitCast converts distances (mm, cm, m). Speed values use the selected distance unit per second; rotation angles are degrees; TimeSensor returns milliseconds. VOID is only a function return type.
+    <panel_attributes>BinaryExpression covers arithmetic, comparison and logical operators; its operator determines the category. UnitCast converts distances (mm, cm, m). Speed values use the selected distance unit per second; rotation angles are degrees; TimeSensor returns milliseconds. Variable and parameter types use ValueType; FunctionDef.returnType uses ReturnType.
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>

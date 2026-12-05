@@ -3,15 +3,24 @@
   <genPackages prefix="ExampleProject" basePackage="org.example">
     <ecorePackage href="exampleProject.ecore#/"/>
     <genEnums typeSafeEnumCompatible="false">
-      <ecoreEnum href="exampleProject.ecore#//Type"/>
+      <ecoreEnum href="exampleProject.ecore#//ValueType"/>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//Type/NUMBER"/>
+        <ecoreEnumLiteral href="exampleProject.ecore#//ValueType/NUMBER"/>
       </genEnumLiterals>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//Type/BOOLEAN"/>
+        <ecoreEnumLiteral href="exampleProject.ecore#//ValueType/BOOLEAN"/>
+      </genEnumLiterals>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false">
+      <ecoreEnum href="exampleProject.ecore#//ReturnType"/>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//ReturnType/NUMBER"/>
       </genEnumLiterals>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//Type/VOID"/>
+        <ecoreEnumLiteral href="exampleProject.ecore#//ReturnType/BOOLEAN"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//ReturnType/VOID"/>
       </genEnumLiterals>
     </genEnums>
     <genEnums typeSafeEnumCompatible="false">
@@ -116,7 +125,7 @@
         <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//FunctionDef/Block"/>
       </genFeatures>
       <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//FunctionDef/Type"/>
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//FunctionDef/returnType"/>
       </genFeatures>
     </genClasses>
     <genClasses>
@@ -128,7 +137,7 @@
         <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Variable/name"/>
       </genFeatures>
       <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Variable/Type"/>
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Variable/type"/>
       </genFeatures>
     </genClasses>
     <genClasses>
@@ -158,10 +167,10 @@
     <genClasses>
       <ecoreClass href="exampleProject.ecore#//Loop"/>
       <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//Loop/Block"/>
+        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//Loop/body"/>
       </genFeatures>
       <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//Loop/Expression"/>
+        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//Loop/condition"/>
       </genFeatures>
     </genClasses>
     <genClasses>
