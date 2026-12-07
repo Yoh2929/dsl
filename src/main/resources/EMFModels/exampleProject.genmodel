@@ -3,6 +3,18 @@
   <genPackages prefix="ExampleProject" basePackage="org.example">
     <ecorePackage href="exampleProject.ecore#/"/>
     <genEnums typeSafeEnumCompatible="false">
+      <ecoreEnum href="exampleProject.ecore#//RotationDirection"/>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//RotationDirection/CLOCKWISE"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//RotationDirection/COUNTER_CLOCKWISE"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//RotationDirection/"/>
+      </genEnumLiterals>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false">
       <ecoreEnum href="exampleProject.ecore#//ValueType"/>
       <genEnumLiterals>
         <ecoreEnumLiteral href="exampleProject.ecore#//ValueType/NUMBER"/>
@@ -10,17 +22,8 @@
       <genEnumLiterals>
         <ecoreEnumLiteral href="exampleProject.ecore#//ValueType/BOOLEAN"/>
       </genEnumLiterals>
-    </genEnums>
-    <genEnums typeSafeEnumCompatible="false">
-      <ecoreEnum href="exampleProject.ecore#//ReturnType"/>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//ReturnType/NUMBER"/>
-      </genEnumLiterals>
-      <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//ReturnType/BOOLEAN"/>
-      </genEnumLiterals>
-      <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//ReturnType/VOID"/>
+        <ecoreEnumLiteral href="exampleProject.ecore#//ValueType/"/>
       </genEnumLiterals>
     </genEnums>
     <genEnums typeSafeEnumCompatible="false">
@@ -32,19 +35,34 @@
         <ecoreEnumLiteral href="exampleProject.ecore#//MoveDirection/BACKWARD"/>
       </genEnumLiterals>
       <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//MoveDirection/RIGHT"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
         <ecoreEnumLiteral href="exampleProject.ecore#//MoveDirection/LEFT"/>
       </genEnumLiterals>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//MoveDirection/RIGHT"/>
+        <ecoreEnumLiteral href="exampleProject.ecore#//MoveDirection/"/>
       </genEnumLiterals>
     </genEnums>
     <genEnums typeSafeEnumCompatible="false">
-      <ecoreEnum href="exampleProject.ecore#//RotationDirection"/>
+      <ecoreEnum href="exampleProject.ecore#//UnaryOperator"/>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//RotationDirection/CLOCKWISE"/>
+        <ecoreEnumLiteral href="exampleProject.ecore#//UnaryOperator/NOT"/>
       </genEnumLiterals>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//RotationDirection/COUNTER_CLOCKWISE"/>
+        <ecoreEnumLiteral href="exampleProject.ecore#//UnaryOperator/MINUS"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//UnaryOperator/"/>
+      </genEnumLiterals>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false">
+      <ecoreEnum href="exampleProject.ecore#//BinaryOperator"/>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/ADD%2C%20SUB%2C%20MUL%2C%20DIV%2C%20LT%2C%20GT%2C%20LE%2C%20GE%2C%20EQ%2C%20NE%2C%20AND%2C%20OR"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/"/>
       </genEnumLiterals>
     </genEnums>
     <genEnums typeSafeEnumCompatible="false">
@@ -58,180 +76,93 @@
       <genEnumLiterals>
         <ecoreEnumLiteral href="exampleProject.ecore#//Unit/M"/>
       </genEnumLiterals>
-    </genEnums>
-    <genEnums typeSafeEnumCompatible="false">
-      <ecoreEnum href="exampleProject.ecore#//UnaryOperator"/>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//UnaryOperator/NOT"/>
-      </genEnumLiterals>
-      <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//UnaryOperator/MINUS"/>
+        <ecoreEnumLiteral href="exampleProject.ecore#//Unit/"/>
       </genEnumLiterals>
     </genEnums>
     <genEnums typeSafeEnumCompatible="false">
-      <ecoreEnum href="exampleProject.ecore#//BinaryOperator"/>
+      <ecoreEnum href="exampleProject.ecore#//ReturnType"/>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/ADD"/>
+        <ecoreEnumLiteral href="exampleProject.ecore#//ReturnType/NUMBER"/>
       </genEnumLiterals>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/SUB"/>
+        <ecoreEnumLiteral href="exampleProject.ecore#//ReturnType/BOOLEAN"/>
       </genEnumLiterals>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/MUL"/>
+        <ecoreEnumLiteral href="exampleProject.ecore#//ReturnType/VOID"/>
       </genEnumLiterals>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/DIV"/>
-      </genEnumLiterals>
-      <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/LT"/>
-      </genEnumLiterals>
-      <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/GT"/>
-      </genEnumLiterals>
-      <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/LE"/>
-      </genEnumLiterals>
-      <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/GE"/>
-      </genEnumLiterals>
-      <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/EQ"/>
-      </genEnumLiterals>
-      <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/NE"/>
-      </genEnumLiterals>
-      <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/AND"/>
-      </genEnumLiterals>
-      <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/OR"/>
+        <ecoreEnumLiteral href="exampleProject.ecore#//ReturnType/"/>
       </genEnumLiterals>
     </genEnums>
     <genClasses>
       <ecoreClass href="exampleProject.ecore#//Program"/>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//Program/FunctionDef"/>
-      </genFeatures>
     </genClasses>
     <genClasses>
-      <ecoreClass href="exampleProject.ecore#//FunctionDef"/>
-      <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//FunctionDef/name"/>
-      </genFeatures>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//FunctionDef/Parameter"/>
-      </genFeatures>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//FunctionDef/Block"/>
-      </genFeatures>
-      <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//FunctionDef/returnType"/>
-      </genFeatures>
+      <ecoreClass href="exampleProject.ecore#//Block"/>
     </genClasses>
     <genClasses>
       <ecoreClass href="exampleProject.ecore#//Parameter"/>
     </genClasses>
-    <genClasses image="false">
-      <ecoreClass href="exampleProject.ecore#//Variable"/>
-      <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Variable/name"/>
-      </genFeatures>
-      <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Variable/type"/>
-      </genFeatures>
-    </genClasses>
     <genClasses>
-      <ecoreClass href="exampleProject.ecore#//Block"/>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//Block/Statement"/>
-      </genFeatures>
-    </genClasses>
-    <genClasses image="false">
       <ecoreClass href="exampleProject.ecore#//Statement"/>
     </genClasses>
-    <genClasses image="false">
+    <genClasses>
       <ecoreClass href="exampleProject.ecore#//RobotCommand"/>
     </genClasses>
     <genClasses>
-      <ecoreClass href="exampleProject.ecore#//IfStatement"/>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//IfStatement/thenBlock"/>
+      <ecoreClass href="exampleProject.ecore#//Rotation"/>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="exampleProject.ecore#//Movement"/>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="exampleProject.ecore#//SetSpeed"/>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="exampleProject.ecore#//FunctionDef"/>
+    </genClasses>
+    <genClasses image="false">
+      <ecoreClass href="exampleProject.ecore#//AbstractVariable"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//AbstractVariable/name"/>
       </genFeatures>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//IfStatement/elseBlock"/>
-      </genFeatures>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//IfStatement/condition"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//AbstractVariable/type"/>
       </genFeatures>
     </genClasses>
     <genClasses>
       <ecoreClass href="exampleProject.ecore#//Loop"/>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//Loop/body"/>
-      </genFeatures>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//Loop/condition"/>
-      </genFeatures>
     </genClasses>
     <genClasses>
-      <ecoreClass href="exampleProject.ecore#//VariableDeclaration"/>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//VariableDeclaration/Expression"/>
-      </genFeatures>
+      <ecoreClass href="exampleProject.ecore#//VariableFunDeclaration"/>
     </genClasses>
     <genClasses>
-      <ecoreClass href="exampleProject.ecore#//Assignment"/>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//Assignment/Expression"/>
-      </genFeatures>
-      <genFeatures notify="false" createChild="false" propertySortChoices="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//Assignment/Variable"/>
-      </genFeatures>
+      <ecoreClass href="exampleProject.ecore#//If"/>
     </genClasses>
     <genClasses>
       <ecoreClass href="exampleProject.ecore#//Return"/>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//Return/Expression"/>
-      </genFeatures>
     </genClasses>
     <genClasses>
-      <ecoreClass href="exampleProject.ecore#//Movement"/>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//Movement/Expression"/>
-      </genFeatures>
-      <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Movement/MoveDirection"/>
-      </genFeatures>
-    </genClasses>
-    <genClasses>
-      <ecoreClass href="exampleProject.ecore#//Rotation"/>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//Rotation/Expression"/>
-      </genFeatures>
-      <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//Rotation/RotationDirection"/>
-      </genFeatures>
-    </genClasses>
-    <genClasses>
-      <ecoreClass href="exampleProject.ecore#//SetSpeed"/>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//SetSpeed/Expression"/>
-      </genFeatures>
+      <ecoreClass href="exampleProject.ecore#//Assignment"/>
     </genClasses>
     <genClasses>
       <ecoreClass href="exampleProject.ecore#//FunctionCall"/>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//FunctionCall/Expression"/>
-      </genFeatures>
-      <genFeatures notify="false" createChild="false" propertySortChoices="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//FunctionCall/FunctionDef"/>
-      </genFeatures>
     </genClasses>
-    <genClasses image="false">
+    <genClasses>
+      <ecoreClass href="exampleProject.ecore#//Variable"/>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="exampleProject.ecore#//TimeSensor"/>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="exampleProject.ecore#//DistanceSensor"/>
+    </genClasses>
+    <genClasses>
       <ecoreClass href="exampleProject.ecore#//Expression"/>
     </genClasses>
-    <genClasses image="false">
-      <ecoreClass href="exampleProject.ecore#//SensorRead"/>
+    <genClasses>
+      <ecoreClass href="exampleProject.ecore#//Literal"/>
     </genClasses>
     <genClasses>
       <ecoreClass href="exampleProject.ecore#//NumberLiteral"/>
@@ -246,46 +177,34 @@
       </genFeatures>
     </genClasses>
     <genClasses>
-      <ecoreClass href="exampleProject.ecore#//VariableRef"/>
-      <genFeatures notify="false" createChild="false" propertySortChoices="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//VariableRef/Variable"/>
-      </genFeatures>
-    </genClasses>
-    <genClasses>
-      <ecoreClass href="exampleProject.ecore#//UnitCast"/>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//UnitCast/Expression"/>
-      </genFeatures>
-      <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//UnitCast/Unit"/>
-      </genFeatures>
-    </genClasses>
-    <genClasses>
       <ecoreClass href="exampleProject.ecore#//UnaryExpression"/>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//UnaryExpression/Expression"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//UnaryExpression/operator"/>
       </genFeatures>
       <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//UnaryExpression/UnaryOperator"/>
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//UnaryExpression/operand"/>
       </genFeatures>
     </genClasses>
     <genClasses>
       <ecoreClass href="exampleProject.ecore#//BinaryExpression"/>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//BinaryExpression/left"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//BinaryExpression/left"/>
       </genFeatures>
-      <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="exampleProject.ecore#//BinaryExpression/right"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//BinaryExpression/right"/>
       </genFeatures>
       <genFeatures createChild="false">
         <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//BinaryExpression/operator"/>
       </genFeatures>
     </genClasses>
     <genClasses>
-      <ecoreClass href="exampleProject.ecore#//TimeSensor"/>
+      <ecoreClass href="exampleProject.ecore#//UnitCast"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="exampleProject.ecore#//UnitCast/unit"/>
+      </genFeatures>
     </genClasses>
     <genClasses>
-      <ecoreClass href="exampleProject.ecore#//DistanceSensor"/>
+      <ecoreClass href="exampleProject.ecore#//VariableRef"/>
     </genClasses>
   </genPackages>
 </genmodel:GenModel>
