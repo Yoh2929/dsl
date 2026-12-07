@@ -763,7 +763,7 @@ bg=BLACK
     <coordinates>
       <x>333</x>
       <y>612</y>
-      <w>126</w>
+      <w>162</w>
       <h>63</h>
     </coordinates>
     <panel_attributes>UnaryExpression
@@ -787,21 +787,21 @@ bg=BLACK
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>531</x>
+      <x>594</x>
       <y>567</y>
       <w>27</w>
-      <h>63</h>
+      <h>54</h>
     </coordinates>
     <panel_attributes>lt=&lt;&lt;-</panel_attributes>
-    <additional_attributes>10.0;10.0;10.0;50.0</additional_attributes>
+    <additional_attributes>10.0;10.0;10.0;40.0</additional_attributes>
   </element>
   <element>
     <id>UMLClass</id>
     <coordinates>
-      <x>477</x>
-      <y>612</y>
-      <w>117</w>
-      <h>63</h>
+      <x>522</x>
+      <y>603</y>
+      <w>171</w>
+      <h>90</h>
     </coordinates>
     <panel_attributes>BinaryExpression
 bg=BLACK
@@ -852,28 +852,28 @@ bg=BLACK</panel_attributes>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>495</x>
+      <x>558</x>
       <y>567</y>
       <w>27</w>
-      <h>63</h>
+      <h>54</h>
     </coordinates>
     <panel_attributes>lt=&lt;&lt;&lt;&lt;-
 fg=BLACK
 bg=BLACK</panel_attributes>
-    <additional_attributes>10.0;50.0;10.0;10.0</additional_attributes>
+    <additional_attributes>10.0;40.0;10.0;10.0</additional_attributes>
   </element>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>558</x>
+      <x>639</x>
       <y>567</y>
       <w>27</w>
-      <h>63</h>
+      <h>54</h>
     </coordinates>
     <panel_attributes>lt=&lt;&lt;&lt;&lt;-
 fg=BLACK
 bg=BLACK</panel_attributes>
-    <additional_attributes>10.0;50.0;10.0;10.0</additional_attributes>
+    <additional_attributes>10.0;40.0;10.0;10.0</additional_attributes>
   </element>
   <element>
     <id>Relation</id>
@@ -953,24 +953,12 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>477</x>
+      <x>513</x>
       <y>576</y>
       <w>54</w>
       <h>27</h>
     </coordinates>
     <panel_attributes>left
-style=wordwrap</panel_attributes>
-    <additional_attributes/>
-  </element>
-  <element>
-    <id>Text</id>
-    <coordinates>
-      <x>567</x>
-      <y>576</y>
-      <w>54</w>
-      <h>27</h>
-    </coordinates>
-    <panel_attributes>right
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
@@ -1171,8 +1159,8 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>954</x>
-      <y>495</y>
+      <x>963</x>
+      <y>513</y>
       <w>54</w>
       <h>27</h>
     </coordinates>
@@ -1196,7 +1184,7 @@ style=wordwrap</panel_attributes>
     <id>Text</id>
     <coordinates>
       <x>837</x>
-      <y>495</y>
+      <y>423</y>
       <w>54</w>
       <h>27</h>
     </coordinates>
@@ -1276,6 +1264,18 @@ VOID</panel_attributes>
       <h>72</h>
     </coordinates>
     <panel_attributes>BinaryExpression covers arithmetic, comparison and logical operators; its operator determines the category. UnitCast converts distances (mm, cm, m). Speed values use the selected distance unit per second; rotation angles are degrees; TimeSensor returns milliseconds. Variable and parameter types use ValueType; FunctionDef.returnType uses ReturnType.
+style=wordwrap</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Text</id>
+    <coordinates>
+      <x>657</x>
+      <y>576</y>
+      <w>54</w>
+      <h>27</h>
+    </coordinates>
+    <panel_attributes>right
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
