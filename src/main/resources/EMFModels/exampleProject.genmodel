@@ -57,21 +57,6 @@
       </genEnumLiterals>
     </genEnums>
     <genEnums typeSafeEnumCompatible="false">
-      <ecoreEnum href="exampleProject.ecore#//BinaryOperator"/>
-      <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/ADD%2C%20SUB%2C%20MUL%2C%20DIV"/>
-      </genEnumLiterals>
-      <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/LT%2C%20GT%2C%20LE%2C%20GE"/>
-      </genEnumLiterals>
-      <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/EQ%2C%20NE%2C%20AND%2C%20OR"/>
-      </genEnumLiterals>
-      <genEnumLiterals>
-        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/bg=LIGHT_GRAY"/>
-      </genEnumLiterals>
-    </genEnums>
-    <genEnums typeSafeEnumCompatible="false">
       <ecoreEnum href="exampleProject.ecore#//Unit"/>
       <genEnumLiterals>
         <ecoreEnumLiteral href="exampleProject.ecore#//Unit/MM"/>
@@ -99,6 +84,48 @@
       </genEnumLiterals>
       <genEnumLiterals>
         <ecoreEnumLiteral href="exampleProject.ecore#//ReturnType/bg=LIGHT_GRAY"/>
+      </genEnumLiterals>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false">
+      <ecoreEnum href="exampleProject.ecore#//BinaryOperator"/>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/ADD"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/SUB"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/MUL"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/DIV"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/LT"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/GT"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/LE"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/GE"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/EQ"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/NE"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/AND"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/OR"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="exampleProject.ecore#//BinaryOperator/bg=LIGHT_GRAY"/>
       </genEnumLiterals>
     </genEnums>
     <genClasses>
