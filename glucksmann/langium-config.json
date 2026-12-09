@@ -1,0 +1,15 @@
+{
+    "projectName": "Glucksmann",
+    "languages": [{
+        "id": "glucksmann",
+        "grammar": "src/language/glucksmann.langium",
+        "fileExtensions": [".glucksmann"],
+        "textMate": {
+            "out": "syntaxes/glucksmann.tmLanguage.json"
+        },
+        "monarch": {
+            "out": "src/syntaxes/glucksmann.monarch.ts"
+        }
+    }],
+    "out": "src/language/generated"
+}

@@ -1,66 +1,88 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<ecore:EPackage xmlns:xmi="http://www.omg.org/XMI" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="RoboML" nsURI="https://RoboML//RoboML" nsPrefix="RoboML" xmi:version="2.0">
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="RoboML" nsURI="https://RoboML//RoboML" nsPrefix="RoboML">
   <eClassifiers xsi:type="ecore:EClass" name="Program">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="functions" eType="#//FunctionDef" upperBound="-1" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="entry" eType="#//FunctionDef" lowerBound="1"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="functions" upperBound="-1"
+        eType="#//FunctionDef" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="entry" lowerBound="1" eType="#//FunctionDef"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Block">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="statements" eType="#//Statement" upperBound="-1" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="statements" upperBound="-1"
+        eType="#//Statement" containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Statement"/>
   <eClassifiers xsi:type="ecore:EClass" name="RobotCommand" eSuperTypes="#//Statement"/>
   <eClassifiers xsi:type="ecore:EClass" name="Rotation" eSuperTypes="#//RobotCommand">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="direction" eType="#//RotationDirection" lowerBound="1"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="angle" eType="#//Expression" lowerBound="1" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="direction" lowerBound="1"
+        eType="#//RotationDirection"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="angle" lowerBound="1" eType="#//Expression"
+        containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Movement" eSuperTypes="#//RobotCommand">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="direction" eType="#//MoveDirection" lowerBound="1"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="value" eType="#//Expression" lowerBound="1" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="direction" lowerBound="1"
+        eType="#//MoveDirection"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="value" lowerBound="1" eType="#//Expression"
+        containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="SetSpeed" eSuperTypes="#//RobotCommand">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="value" eType="#//Expression" lowerBound="1" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="value" lowerBound="1" eType="#//Expression"
+        containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EEnum" name="RotationDirection">
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="CLOCKWISE"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="COUNTER_CLOCKWISE" value="1"/>
+    <eLiterals name="CLOCKWISE"/>
+    <eLiterals name="COUNTER_CLOCKWISE" value="1"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="FunctionDef">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString" lowerBound="1"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="returnType" eType="#//ReturnType" lowerBound="1"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="params" eType="#//VariableFunDeclaration" upperBound="-1" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="body" eType="#//Block" lowerBound="1" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="returnType" lowerBound="1"
+        eType="#//ReturnType"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="params" upperBound="-1"
+        eType="#//VariableFunDeclaration" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="body" lowerBound="1" eType="#//Block"
+        containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="AbstractVariable" abstract="true">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString" lowerBound="1"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="type" eType="#//ValueType" lowerBound="1"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="type" lowerBound="1" eType="#//ValueType"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="VariableDeclaration" eSuperTypes="#//Statement #//AbstractVariable">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="initialValue" eType="#//Expression" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="initialValue" eType="#//Expression"
+        containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="VariableFunDeclaration" eSuperTypes="#//AbstractVariable"/>
   <eClassifiers xsi:type="ecore:EEnum" name="ValueType">
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="NUMBER"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="BOOLEAN" value="1"/>
+    <eLiterals name="NUMBER"/>
+    <eLiterals name="BOOLEAN" value="1"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Loop" eSuperTypes="#//Statement">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="condition" eType="#//Expression" lowerBound="1" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="body" eType="#//Block" lowerBound="1" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="condition" lowerBound="1"
+        eType="#//Expression" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="body" lowerBound="1" eType="#//Block"
+        containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="If" eSuperTypes="#//Statement">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="condition" eType="#//Expression" lowerBound="1" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="thenBlock" eType="#//Block" lowerBound="1" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="elseBlock" eType="#//Block" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="condition" lowerBound="1"
+        eType="#//Expression" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="thenBlock" lowerBound="1"
+        eType="#//Block" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="elseBlock" eType="#//Block"
+        containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Return" eSuperTypes="#//Statement">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="value" eType="#//Expression" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="value" eType="#//Expression"
+        containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Assignment" eSuperTypes="#//Statement">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="variable" eType="#//AbstractVariable" lowerBound="1"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="value" eType="#//Expression" lowerBound="1" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="variable" lowerBound="1"
+        eType="#//AbstractVariable"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="value" lowerBound="1" eType="#//Expression"
+        containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="FunctionCall" eSuperTypes="#//Statement #//Expression">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="function" eType="#//FunctionDef" lowerBound="1"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="arguments" eType="#//Expression" upperBound="-1" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="function" lowerBound="1"
+        eType="#//FunctionDef"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="arguments" upperBound="-1"
+        eType="#//Expression" containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Variable"/>
   <eClassifiers xsi:type="ecore:EClass" name="TimeSensor" eSuperTypes="#//Expression"/>
@@ -68,59 +90,66 @@
   <eClassifiers xsi:type="ecore:EClass" name="Expression"/>
   <eClassifiers xsi:type="ecore:EClass" name="Literal" eSuperTypes="#//Expression"/>
   <eClassifiers xsi:type="ecore:EClass" name="NumberLiteral" eSuperTypes="#//Literal">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="value" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble" lowerBound="1"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="value" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="BooleanLiteral" eSuperTypes="#//Literal">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="value" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean" lowerBound="1"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="value" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="UnaryExpression" eSuperTypes="#//Expression">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="operator" eType="#//UnaryOperator" lowerBound="1"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="operand" eType="#//Expression" lowerBound="1" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="operator" lowerBound="1"
+        eType="#//UnaryOperator"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="operand" lowerBound="1"
+        eType="#//Expression" containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="BinaryExpression" eSuperTypes="#//Expression">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="operator" eType="#//BinaryOperator" lowerBound="1"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="left" eType="#//Expression" lowerBound="1" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="right" eType="#//Expression" lowerBound="1" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="operator" lowerBound="1"
+        eType="#//BinaryOperator"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="left" lowerBound="1" eType="#//Expression"
+        containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="right" lowerBound="1" eType="#//Expression"
+        containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="UnitCast" eSuperTypes="#//Expression">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="unit" eType="#//Unit" lowerBound="1"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="operand" eType="#//Expression" lowerBound="1" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="unit" lowerBound="1" eType="#//Unit"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="operand" lowerBound="1"
+        eType="#//Expression" containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EEnum" name="MoveDirection">
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="FORWARD"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="BACKWARD" value="1"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="RIGHT" value="2"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="LEFT" value="3"/>
+    <eLiterals name="FORWARD"/>
+    <eLiterals name="BACKWARD" value="1"/>
+    <eLiterals name="RIGHT" value="2"/>
+    <eLiterals name="LEFT" value="3"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EEnum" name="UnaryOperator">
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="NOT"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="MINUS" value="1"/>
+    <eLiterals name="NOT"/>
+    <eLiterals name="MINUS" value="1"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EEnum" name="Unit">
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="MM"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="CM" value="1"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="M" value="2"/>
+    <eLiterals name="MM"/>
+    <eLiterals name="CM" value="1"/>
+    <eLiterals name="M" value="2"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EEnum" name="ReturnType">
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="NUMBER"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="BOOLEAN" value="1"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="VOID" value="2"/>
+    <eLiterals name="NUMBER"/>
+    <eLiterals name="BOOLEAN" value="1"/>
+    <eLiterals name="VOID" value="2"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="VariableRef" eSuperTypes="#//Expression">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="variable" eType="#//AbstractVariable" lowerBound="1"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="variable" lowerBound="1"
+        eType="#//AbstractVariable"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EEnum" name="BinaryOperator">
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="ADD"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="SUB" value="1"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="MUL" value="2"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="DIV" value="3"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="LT" value="4"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="GT" value="5"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="LE" value="6"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="GE" value="7"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="EQ" value="8"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="NE" value="9"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="AND" value="10"/>
-    <eLiterals xsi:type="ecore:EEnumLiteral" name="OR" value="11"/>
+    <eLiterals name="ADD"/>
+    <eLiterals name="SUB" value="1"/>
+    <eLiterals name="MUL" value="2"/>
+    <eLiterals name="DIV" value="3"/>
+    <eLiterals name="LT" value="4"/>
+    <eLiterals name="GT" value="5"/>
+    <eLiterals name="LE" value="6"/>
+    <eLiterals name="GE" value="7"/>
+    <eLiterals name="EQ" value="8"/>
+    <eLiterals name="NE" value="9"/>
+    <eLiterals name="AND" value="10"/>
+    <eLiterals name="OR" value="11"/>
   </eClassifiers>
 </ecore:EPackage>
