@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RoboML:Program
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:RoboML="https://RoboML//RoboML"
+    xsi:schemaLocation="https://RoboML//RoboML RoboML.ecore">
+  <functions>
+    <params/>
+    <body/>
+  </functions>
+  <functions>
+    <body/>
+  </functions>
+</RoboML:Program>
