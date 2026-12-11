@@ -1,5 +1,5 @@
 import type { ValidationAcceptor, ValidationChecks } from 'langium';
-import type { GlucksmannAstType, Person } from './generated/ast.js';
+import type { GlucksmannAstType, Program } from './generated/ast.js';
 import type { GlucksmannServices } from './glucksmann-module.js';
 
 /**
@@ -9,7 +9,7 @@ export function registerValidationChecks(services: GlucksmannServices) {
     const registry = services.validation.ValidationRegistry;
     const validator = services.validation.GlucksmannValidator;
     const checks: ValidationChecks<GlucksmannAstType> = {
-        Person: validator.checkPersonStartsWithCapital
+        Program: validator.checkEntry
     };
     registry.register(checks, validator);
 }
@@ -19,12 +19,11 @@ export function registerValidationChecks(services: GlucksmannServices) {
  */
 export class GlucksmannValidator {
 
-    checkPersonStartsWithCapital(person: Person, accept: ValidationAcceptor): void {
-        if (person.name) {
-            const firstChar = person.name.substring(0, 1);
-            if (firstChar.toUpperCase() !== firstChar) {
-                accept('warning', 'Person name should start with a capital.', { node: person, property: 'name' });
-            }
+    // Le programme doit contenir une fonction "entry"
+    checkEntry(program: Program, accept: ValidationAcceptor): void {
+        const entry = program.functions.find(f => f.name === 'entry');
+        if (!entry) {
+            accept('error', "Le programme doit contenir une fonction 'entry'.", { node: program });
         }
     }
 

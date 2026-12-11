@@ -2,47 +2,13 @@ interface Program {
     functions: FunctionDef[]
 }
 
-type ValueType = ValueType_NUMBER | ValueType_BOOLEAN;
-type ValueType_NUMBER = 'NUMBER';
-type ValueType_BOOLEAN = 'BOOLEAN';
-
-type ReturnType = ReturnType_NUMBER | ReturnType_BOOLEAN | ReturnType_VOID;
-type ReturnType_NUMBER = 'NUMBER';
-type ReturnType_BOOLEAN = 'BOOLEAN';
-type ReturnType_VOID = 'VOID';
-
-type UnaryOperator = UnaryOperator_NOT | UnaryOperator_MINUS;
-type UnaryOperator_NOT = 'NOT';
-type UnaryOperator_MINUS = 'MINUS';
-
-type BinaryOperator = BinaryOperator_ADD | BinaryOperator_SUB | BinaryOperator_MUL | BinaryOperator_DIV | BinaryOperator_LT | BinaryOperator_GT | BinaryOperator_LE | BinaryOperator_GE | BinaryOperator_EQ | BinaryOperator_NE | BinaryOperator_AND | BinaryOperator_OR;
-type BinaryOperator_ADD = 'ADD';
-type BinaryOperator_SUB = 'SUB';
-type BinaryOperator_MUL = 'MUL';
-type BinaryOperator_DIV = 'DIV';
-type BinaryOperator_LT = 'LT';
-type BinaryOperator_GT = 'GT';
-type BinaryOperator_LE = 'LE';
-type BinaryOperator_GE = 'GE';
-type BinaryOperator_EQ = 'EQ';
-type BinaryOperator_NE = 'NE';
-type BinaryOperator_AND = 'AND';
-type BinaryOperator_OR = 'OR';
-
-type Unit = Unit_MM | Unit_CM | Unit_M;
-type Unit_MM = 'MM';
-type Unit_CM = 'CM';
-type Unit_M = 'M';
-
-type RotationDirection = RotationDirection_CLOCKWISE | RotationDirection_COUNTER_CLOCKWISE;
-type RotationDirection_CLOCKWISE = 'CLOCKWISE';
-type RotationDirection_COUNTER_CLOCKWISE = 'COUNTER_CLOCKWISE';
-
-type MoveDirection = MoveDirection_FORWARD | MoveDirection_BACKWARD | MoveDirection_RIGHT | MoveDirection_LEFT;
-type MoveDirection_FORWARD = 'FORWARD';
-type MoveDirection_BACKWARD = 'BACKWARD';
-type MoveDirection_RIGHT = 'RIGHT';
-type MoveDirection_LEFT = 'LEFT';
+type ValueType = 'number' | 'boolean';
+type ReturnType = 'number' | 'boolean' | 'void';
+type UnaryOperator = '!' | '-';
+type BinaryOperator = '+' | '-' | '*' | '/' | '<' | '>' | '<=' | '>=' | '==' | '!=' | '&&' | '||';
+type Unit = 'mm' | 'cm' | 'm';
+type RotationDirection = 'Clock' | 'CounterClock';
+type MoveDirection = 'Forward' | 'Backward' | 'Left' | 'Right';
 
 interface Expression {
 }
