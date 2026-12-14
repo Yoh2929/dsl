@@ -1,0 +1,10 @@
+// Premier test : un carré de 30 cm, sans capteur
+let void entry() {
+    var number i = 0
+    setSpeed(100 in mm)
+    loop i < 4 {
+        Forward 30 in cm
+        Clock 90
+        i = i + 1
+    }
+}

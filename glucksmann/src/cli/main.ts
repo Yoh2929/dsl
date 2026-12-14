@@ -4,7 +4,7 @@ import { Command } from 'commander';
 import { GlucksmannLanguageMetaData } from '../language/generated/module.js';
 import { createGlucksmannServices } from '../language/glucksmann-module.js';
 import { extractAstNode } from './cli-util.js';
-import { generateJavaScript } from './generator.js';
+import { generateArduino } from './generator.js';
 import { NodeFileSystem } from 'langium/node';
 import * as url from 'node:url';
 import * as fs from 'node:fs/promises';
@@ -17,8 +17,8 @@ const packageContent = await fs.readFile(packagePath, 'utf-8');
 export const generateAction = async (fileName: string, opts: GenerateOptions): Promise<void> => {
     const services = createGlucksmannServices(NodeFileSystem).Glucksmann;
     const model = await extractAstNode<Program>(fileName, services);
-    const generatedFilePath = generateJavaScript(model, fileName, opts.destination);
-    console.log(chalk.green(`JavaScript code generated successfully: ${generatedFilePath}`));
+    const generatedFilePath = generateArduino(model, fileName, opts.destination);
+    console.log(chalk.green(`Arduino sketch generated successfully: ${generatedFilePath}`));
 };
 
 export type GenerateOptions = {
@@ -32,10 +32,11 @@ export default function(): void {
 
     const fileExtensions = GlucksmannLanguageMetaData.fileExtensions.join(', ');
     program
-        .command('generate')
+        .command('compile')
+        .alias('generate')
         .argument('<file>', `source file (possible file extensions: ${fileExtensions})`)
         .option('-d, --destination <dir>', 'destination directory of generating')
-        .description('generates JavaScript code that prints "Hello, {name}!" for each greeting in a source file')
+        .description('compiles a source program to an Arduino sketch (<name>/<name>.ino)')
         .action(generateAction);
 
     program.parse(process.argv);

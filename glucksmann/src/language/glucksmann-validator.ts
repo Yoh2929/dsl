@@ -1,7 +1,7 @@
-import type { ValidationAcceptor, ValidationChecks } from 'langium';
+import { AstUtils, type ValidationAcceptor, type ValidationChecks } from 'langium';
 import type { FunctionDef, GlucksmannAstType, Program, Expression, Movement, VariableDeclaration, Loop, If, Rotation } from './generated/ast.js';
 import type { GlucksmannServices } from './glucksmann-module.js';
-import { isBooleanLiteral, isNumberLiteral, isReturn, isVariableRef, isBinaryExpression, isUnitCast, isTimeSensor, isDistanceSensor, isFunctionCall } from './generated/ast.js';
+import { isBooleanLiteral, isNumberLiteral, isReturn, isVariableRef, isBinaryExpression, isUnitCast, isTimeSensor, isDistanceSensor, isFunctionCall, isUnaryExpression } from './generated/ast.js';
 
 
 /**
@@ -32,6 +32,13 @@ export class GlucksmannValidator {
         const entry = program.functions.find(f => f.name === 'entry');
         if (!entry) {
             accept('error', "Le programme doit contenir une fonction 'entry'.", { node: program });
+            return;
+        }
+        if (entry.returnType !== 'void') {
+            accept('error', "La fonction 'entry' doit être de type 'void'.", { node: entry });
+        }
+        if (entry.params.length > 0) {
+            accept('error', "La fonction 'entry' ne peut pas avoir de paramètres.", { node: entry });
         }
     }
 
@@ -46,10 +53,10 @@ export class GlucksmannValidator {
     // Si une fonction a un type de retour, elle doit avoir une instruction return
     checkFunctionReturn(func: FunctionDef, accept: ValidationAcceptor): void {
         if (func.returnType !== 'void') {
-            const hasReturnStatement = func.body.statements.some(statement => statement.$type === 'Return');
+            const hasReturnStatement = [...AstUtils.streamAllContents(func.body)].some(node => node.$type === 'Return');
             if (!hasReturnStatement) {
                 accept('error', `La fonction '${func.name}' doit avoir un return avec une valeur de type '${func.returnType}'.`, { node: func });
-            }    
+            }
         }
     }
 
@@ -97,6 +104,13 @@ export class GlucksmannValidator {
             }
         }
 
+        if (isUnaryExpression(expr)) {
+            const operand = this.typeOf(expr.operand);
+            if (expr.operator === '!') return operand === 'boolean' ? 'boolean' : undefined;
+            if (expr.operator === '-') return operand === 'number' ? 'number' : undefined;
+            return undefined;
+        }
+
         if (isTimeSensor(expr) || isDistanceSensor(expr)) return 'number';
         if (isFunctionCall(expr)) return expr.function.ref?.returnType;
         if (isUnitCast(expr)) {
@@ -111,12 +125,12 @@ export class GlucksmannValidator {
 
     // Les return doivent correspondre au type de retour de la fonction
     checkReturnType(func: FunctionDef, accept: ValidationAcceptor): void {
-        for (const statement of func.body.statements) {
-            
-            if (!isReturn(statement)) continue;
+        for (const statement of AstUtils.streamAllContents(func.body).filter(isReturn)) {
 
             if (!statement.value) {
-                accept('error', `La fonction '${func.name}' doit retourner une valeur de type '${func.returnType}'.`, { node: statement });
+                if (func.returnType !== 'void') {
+                    accept('error', `La fonction '${func.name}' doit retourner une valeur de type '${func.returnType}'.`, { node: statement });
+                }
                 continue;
             }
             
@@ -176,6 +190,10 @@ export class GlucksmannValidator {
 
     // Une rotation doit avoir un angle de type number : Clock 90
     checkRotation(rotation: Rotation, accept: ValidationAcceptor): void {
+        if (isUnitCast(rotation.angle)) {
+            accept('error', 'Une rotation doit être exprimée en degrés, sans unité de longueur.', { node: rotation.angle });
+            return;
+        }
         const type = this.typeOf(rotation.angle);
         if (type !== 'number') {
             accept('error', `Une rotation doit avoir un angle de type 'number' et non de type '${type ?? 'invalide'}'.`, { node: rotation.angle });
