@@ -1,7 +1,7 @@
 import type { ValidationAcceptor, ValidationChecks } from 'langium';
-import type { FunctionDef, GlucksmannAstType, Program, VariableFunDeclaration, Expression } from './generated/ast.js';
+import type { FunctionDef, GlucksmannAstType, Program, Expression, Movement, VariableDeclaration, Loop, If, Rotation } from './generated/ast.js';
 import type { GlucksmannServices } from './glucksmann-module.js';
-import { isBooleanLiteral, isNumberLiteral, isReturn, isVariableRef } from './generated/ast.js';
+import { isBooleanLiteral, isNumberLiteral, isReturn, isVariableRef, isBinaryExpression, isUnitCast, isTimeSensor, isDistanceSensor, isFunctionCall } from './generated/ast.js';
 
 
 /**
@@ -13,7 +13,11 @@ export function registerValidationChecks(services: GlucksmannServices) {
     const checks: ValidationChecks<GlucksmannAstType> = {
         FunctionDef: [validator.checkFunctionName, validator.checkFunctionReturn, validator.checkFunctionNameCapital, validator.checkReturnType],
         Program: validator.checkEntry,
-        VariableFunDeclaration: validator.checkFunctionParamType
+        Movement: validator.checkMovement,
+        VariableDeclaration: validator.checkVariableDeclaration,
+        Loop: validator.checkConditionLoop,
+        Rotation: validator.checkRotation,
+        If: validator.checkConditionif
     };
     registry.register(checks, validator);
 }
@@ -28,14 +32,6 @@ export class GlucksmannValidator {
         const entry = program.functions.find(f => f.name === 'entry');
         if (!entry) {
             accept('error', "Le programme doit contenir une fonction 'entry'.", { node: program });
-        }
-    }
-
-    // Les paramètres de fonction du programme doivent être des valuetype (number, boolean)
-    checkFunctionParamType(param: VariableFunDeclaration, accept: ValidationAcceptor): void {
-        const simpleTypes = ['number', 'boolean'];
-        if (!simpleTypes.includes(param.type)) {
-            accept('error', `Mauvais type de paramètre de fonction: ${param.type}`, { node: param });
         }
     }
 
@@ -70,22 +66,119 @@ export class GlucksmannValidator {
         if (isNumberLiteral(expr)) return 'number';
         if (isBooleanLiteral(expr)) return 'boolean';
         if (isVariableRef(expr)) return expr.variable.ref?.type;
+        if (isBinaryExpression(expr)) {
+            const left = this.typeOf(expr.left);
+            const right = this.typeOf(expr.right);
+            const op = expr.operator;
+            if (['&&', '||'].includes(op)) {
+                if (left === 'boolean' && right === 'boolean') {
+                    return 'boolean';
+                } else {
+                    return undefined;
+                }
+            } else if (['<', '>', '<=', '>='].includes(op)) {
+                if (left === 'number' && right === 'number') {
+                    return 'boolean';
+                } else {
+                    return undefined;
+                }
+            } else if (['+', '-', '*', '/'].includes(op)) {
+                if (left === 'number' && right === 'number') {
+                    return 'number';
+                } else {
+                    return undefined;
+                }
+            } else if (['==', '!='].includes(op)) {
+                if (left === right) {
+                    return 'boolean';
+                } else {
+                    return undefined;
+                }
+            }
+        }
+
+        if (isTimeSensor(expr) || isDistanceSensor(expr)) return 'number';
+        if (isFunctionCall(expr)) return expr.function.ref?.returnType;
+        if (isUnitCast(expr)) {
+            if (this.typeOf(expr.operand) === 'number') {
+                return 'number';
+            } else {
+                return undefined;
+            }
+        }
         return undefined;
     }
 
     // Les return doivent correspondre au type de retour de la fonction
     checkReturnType(func: FunctionDef, accept: ValidationAcceptor): void {
         for (const statement of func.body.statements) {
+            
             if (!isReturn(statement)) continue;
 
             if (!statement.value) {
                 accept('error', `La fonction '${func.name}' doit retourner une valeur de type '${func.returnType}'.`, { node: statement });
                 continue;
             }
+            
             const type = this.typeOf(statement.value);
-            if (type && type !== func.returnType) {
+            if (type === undefined) {
+                accept('error', `L'expression retournée est mal typée.`, { node: statement.value });
+                continue;
+            }
+            if (type !== func.returnType) {
                 accept('error', `La fonction '${func.name}' retourne '${func.returnType}' mais la valeur est de type '${type}'.`, { node: statement });
             }
+        }
+    }
+
+    // Un déplacement doit avoir une valeur number
+    checkMovement(movement: Movement, accept: ValidationAcceptor): void {
+        let value = movement.value;
+        if (isUnitCast(value)) {
+            value = value.operand;
+        }
+        const type = this.typeOf(value);
+        if (type !== 'number') {
+            accept('error', `Un déplacement doit avoir une valeur de type 'number' et non de : '${type ?? 'invalide'}'.`, { node: movement.value });
+        }
+    }
+
+    // La valeur d'une variable doit avoir le même type que la variable
+    checkVariableDeclaration(decl: VariableDeclaration, accept: ValidationAcceptor): void {
+        if (!decl.initialValue) return;
+
+        const type = this.typeOf(decl.initialValue);
+        if (type === undefined) {
+            accept('error', `La valeur '${decl.name}' est mal typée.`, { node: decl.initialValue });
+        } else if (type !== decl.type) {
+            accept('error', `La variable '${decl.name}' est mal typée.`, { node: decl.initialValue });
+        }
+    }
+
+    // La condition d'un loop doit être un boolean
+    checkConditionLoop(stmt: Loop, accept: ValidationAcceptor): void {
+        const type = this.typeOf(stmt.condition);
+        if (type === undefined) {
+            accept('error', `La condition est mal typée.`, { node: stmt.condition });
+        } else if (type !== 'boolean') {
+            accept('error', `La condition doit être de type 'boolean' et non de type '${type}'.`, { node: stmt.condition });
+        }
+    }
+    // La condition d'un if doit être un boolean
+    checkConditionif(stmt: If, accept: ValidationAcceptor): void {
+        const type = this.typeOf(stmt.condition);
+        if (type === undefined) {
+            accept('error', `La condition est mal typée.`, { node: stmt.condition });
+        } else if (type !== 'boolean') {
+            accept('error', `La condition doit être de type 'boolean' et non de type '${type}'.`, { node: stmt.condition });
+        }
+    }
+
+    // Une rotation doit avoir un angle de type number : Clock 90
+    checkRotation(rotation: Rotation, accept: ValidationAcceptor): void {
+        const type = this.typeOf(rotation.angle);
+        if (type !== 'number') {
+            accept('error', `Une rotation doit avoir un angle de type 'number' et non de type '${type ?? 'invalide'}'.`, { node: rotation.angle });
         }
     }
     
