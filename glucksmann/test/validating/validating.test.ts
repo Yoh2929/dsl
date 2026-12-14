@@ -1,18 +1,17 @@
 import { beforeAll, describe, expect, test } from "vitest";
-import { EmptyFileSystem, type LangiumDocument } from "langium";
+import { EmptyFileSystem, type AstNode, type LangiumDocument } from "langium";
 import { expandToString as s } from "langium/generate";
 import { parseHelper } from "langium/test";
 import type { Diagnostic } from "vscode-languageserver-types";
 import { createGlucksmannServices } from "../../src/language/glucksmann-module.js";
-import { Model, isModel } from "../../src/language/generated/ast.js";
 
 let services: ReturnType<typeof createGlucksmannServices>;
-let parse:    ReturnType<typeof parseHelper<Model>>;
-let document: LangiumDocument<Model> | undefined;
+let parse:    ReturnType<typeof parseHelper<AstNode>>;
+let document: LangiumDocument<AstNode> | undefined;
 
 beforeAll(async () => {
     services = createGlucksmannServices(EmptyFileSystem);
-    const doParse = parseHelper<Model>(services.Glucksmann);
+    const doParse = parseHelper<AstNode>(services.Glucksmann);
     parse = (input: string) => doParse(input, { validation: true });
 
     // activate the following if your linking test requires elements from a built-in library, for example
@@ -49,6 +48,35 @@ describe('Validating', () => {
             `)
         );
     });
+
+    test('checks the return expression type', async () => {
+        document = await parse(`
+            let number numberResult() {
+                return 1
+            }
+            let boolean booleanResult() {
+                return true
+            }
+            let void entry() {
+            }
+        `);
+
+        expect(document.diagnostics?.filter(diagnostic => diagnostic.message.includes('doit avoir un return'))).toHaveLength(0);
+    });
+
+    test('reports a return expression with the wrong type', async () => {
+        document = await parse(`
+            let boolean wrongResult() {
+                return 1
+            }
+            let void entry() {
+            }
+        `);
+
+        expect(document.diagnostics?.map(diagnostic => diagnostic.message)).toContain(
+            "La fonction 'wrongResult' doit avoir un return avec une valeur de type 'boolean'."
+        );
+    });
 });
 
 function checkDocumentValid(document: LangiumDocument): string | undefined {
@@ -57,7 +85,7 @@ function checkDocumentValid(document: LangiumDocument): string | undefined {
           ${document.parseResult.parserErrors.map(e => e.message).join('\n  ')}
     `
         || document.parseResult.value === undefined && `ParseResult is 'undefined'.`
-        || !isModel(document.parseResult.value) && `Root AST object is a ${document.parseResult.value.$type}, expected a '${Model}'.`
+        || document.parseResult.value.$type !== 'Model' && `Root AST object is a ${document.parseResult.value.$type}, expected a 'Model'.`
         || undefined;
 }
 
