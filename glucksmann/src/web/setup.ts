@@ -53,8 +53,13 @@ export function setup(client: MonacoLanguageClient, uri: string) {
         }
     });
 
-    const execute = (async (scene: Scene) => {
-        setupSimulator(scene);
+    const onExecuteResult = (async (scene: Scene | { error: string }) => {
+        if ((scene as any).error) {
+            console.error((scene as any).error);
+            errorModal.style.display = "block";
+            return;
+        }
+        setupSimulator(scene as Scene);
     });
 
     function setupSimulator(scene: Scene) {
@@ -62,23 +67,15 @@ export function setup(client: MonacoLanguageClient, uri: string) {
         let factor = 1000 / wideSide;
 
         win.scene = scene;
+        win.entities = [];
 
-        scene.entities.forEach((entity) => {
-            if (entity.type === "Wall") {
+        scene.entities.forEach((entity: any) => {
+            if (entity.type === "Wall" || entity.type === "Block") {
                 win.entities.push(new Wall(
-                    (entity.pos.x) * factor,
-                    (entity.pos.y) * factor,
-                    (entity.size.x) * factor,
-                    (entity.size.y) * factor,
-                    p5
-                ));
-            }
-            if (entity.type === "Block") {
-                win.entities.push(new Wall(
-                    (entity.pos.x) * factor,
-                    (entity.pos.y) * factor,
-                    (entity.size.x) * factor,
-                    (entity.size.y) * factor,
+                    entity.pos.x * factor,
+                    entity.pos.y * factor,
+                    entity.size.x * factor,
+                    entity.size.y * factor,
                     p5
                 ));
             }
@@ -100,10 +97,13 @@ export function setup(client: MonacoLanguageClient, uri: string) {
     // Listen to custom notifications coming from the server, here to call the "test" function
     client.onNotification('custom/hello', hello);
 
+    client.onNotification('custom/executeResult', onExecuteResult);
+
+
     // Listen to the button click to notify the server to hello the code
     // win.hello is called in the index.html file, line 13
     win.hello = () => client.sendNotification('custom/hello', uri);
-    // TODO : to adapt
-    win.execute = execute;
-    win.execute = typecheck;
+    win.execute = () => client.sendNotification('custom/execute', uri);
+    // to adapt
+    win.typecheck = typecheck;
 }

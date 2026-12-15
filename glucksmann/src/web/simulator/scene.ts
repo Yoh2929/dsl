@@ -1,6 +1,7 @@
 import * as Entities from "./entities.js"
 import { Vector } from "./utils.js"
 
+
 export interface Scene{
     size:Vector;
     entities:Entities.Entities[];
@@ -28,3 +29,13 @@ export class BaseScene{
 }
 
 // You can add new Scenes here
+export class Scene extends BaseScene{
+    constructor(size:Vector = new Vector(10000,10000)){
+        super(size);
+        this.entities.push(new Entities.Wall(new Vector(500,0), new Vector(500,500)));
+        this.entities.push(new Entities.Wall(new Vector(500,500), new Vector(1000,500)));
+        this.entities.push(new Entities.Wall(new Vector(1000,500), new Vector(1000,1000)));
+        this.entities.push(new Entities.Wall(new Vector(1000,1000), new Vector(1500,1000)));
+        this.entities.push(new Entities.Wall(new Vector(1500,1000), new Vector(1500,1500)));
+    }
+}
