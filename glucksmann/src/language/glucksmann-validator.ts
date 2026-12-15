@@ -1,7 +1,7 @@
 import { AstUtils, type ValidationAcceptor, type ValidationChecks } from 'langium';
-import type { FunctionDef, GlucksmannAstType, Program, Expression, Movement, VariableDeclaration, Loop, If, Rotation } from './generated/ast.js';
+import type { FunctionDef, GlucksmannAstType, Program, Expression, Movement, VariableDeclaration, Loop, If, Rotation, Assignment, SetSpeed, FunctionCall, VariableRef, Block } from './generated/ast.js';
 import type { GlucksmannServices } from './glucksmann-module.js';
-import { isBooleanLiteral, isNumberLiteral, isReturn, isVariableRef, isBinaryExpression, isUnitCast, isTimeSensor, isDistanceSensor, isFunctionCall, isUnaryExpression } from './generated/ast.js';
+import { isBooleanLiteral, isNumberLiteral, isReturn, isVariableRef, isBinaryExpression, isUnitCast, isTimeSensor, isDistanceSensor, isFunctionCall, isUnaryExpression, isVariableDeclaration } from './generated/ast.js';
 
 
 /**
@@ -11,10 +11,15 @@ export function registerValidationChecks(services: GlucksmannServices) {
     const registry = services.validation.ValidationRegistry;
     const validator = services.validation.GlucksmannValidator;
     const checks: ValidationChecks<GlucksmannAstType> = {
-        FunctionDef: [validator.checkFunctionName, validator.checkFunctionReturn, validator.checkFunctionNameCapital, validator.checkReturnType],
+        FunctionDef: [validator.checkFunctionName, validator.checkFunctionReturn, validator.checkFunctionNameCapital, validator.checkReturnType, validator.checkParameterNames],
         Program: validator.checkEntry,
         Movement: validator.checkMovement,
         VariableDeclaration: validator.checkVariableDeclaration,
+        Block: validator.checkVariableNames,
+        VariableRef: validator.checkDeclaredBeforeUse,
+        Assignment: [validator.checkDeclaredBeforeUse, validator.checkAssignment],
+        FunctionCall: validator.checkFunctionCall,
+        SetSpeed: validator.checkSetSpeed,
         Loop: validator.checkConditionLoop,
         Rotation: validator.checkRotation,
         If: validator.checkConditionif
@@ -96,7 +101,7 @@ export class GlucksmannValidator {
                     return undefined;
                 }
             } else if (['==', '!='].includes(op)) {
-                if (left === right) {
+                if (left === right && left !== undefined && left !== 'void') {
                     return 'boolean';
                 } else {
                     return undefined;
@@ -166,6 +171,71 @@ export class GlucksmannValidator {
             accept('error', `La valeur '${decl.name}' est mal typée.`, { node: decl.initialValue });
         } else if (type !== decl.type) {
             accept('error', `La variable '${decl.name}' est mal typée.`, { node: decl.initialValue });
+        }
+    }
+
+    // Une variable ne peut être déclarée qu'une fois dans un même bloc
+    checkVariableNames(block: Block, accept: ValidationAcceptor): void {
+        const names = new Set<string>();
+        for (const decl of block.statements.filter(isVariableDeclaration)) {
+            if (names.has(decl.name)) {
+                accept('error', `La variable '${decl.name}' est déjà définie dans ce bloc.`, { node: decl, property: 'name' });
+            }
+            names.add(decl.name);
+        }
+    }
+
+    // Les paramètres d'une fonction doivent avoir des noms différents
+    checkParameterNames(func: FunctionDef, accept: ValidationAcceptor): void {
+        const names = new Set<string>();
+        for (const param of func.params) {
+            if (names.has(param.name)) {
+                accept('error', `Le paramètre '${param.name}' est déjà défini.`, { node: param, property: 'name' });
+            }
+            names.add(param.name);
+        }
+    }
+
+    // Une variable doit être déclarée avant d'être utilisée
+    checkDeclaredBeforeUse(node: VariableRef | Assignment, accept: ValidationAcceptor): void {
+        const decl = node.variable.ref;
+        if (!isVariableDeclaration(decl) || !decl.$cstNode || !node.$cstNode) return;
+        if (node.$cstNode.offset < decl.$cstNode.end) {
+            accept('error', `La variable '${decl.name}' est utilisée avant sa déclaration.`, { node, property: 'variable' });
+        }
+    }
+
+    // La valeur affectée doit avoir le même type que la variable
+    checkAssignment(assignment: Assignment, accept: ValidationAcceptor): void {
+        const variable = assignment.variable.ref;
+        if (!variable) return;
+        const type = this.typeOf(assignment.value);
+        if (type !== variable.type) {
+            accept('error', `La variable '${variable.name}' est de type '${variable.type}' mais la valeur est de type '${type ?? 'invalide'}'.`, { node: assignment.value });
+        }
+    }
+
+    // Un appel doit fournir le bon nombre d'arguments, avec les bons types
+    checkFunctionCall(call: FunctionCall, accept: ValidationAcceptor): void {
+        const func = call.function.ref;
+        if (!func) return;
+        if (call.arguments.length !== func.params.length) {
+            accept('error', `La fonction '${func.name}' attend ${func.params.length} argument(s) mais en reçoit ${call.arguments.length}.`, { node: call });
+            return;
+        }
+        func.params.forEach((param, i) => {
+            const type = this.typeOf(call.arguments[i]);
+            if (type !== param.type) {
+                accept('error', `Le paramètre '${param.name}' est de type '${param.type}' mais l'argument est de type '${type ?? 'invalide'}'.`, { node: call.arguments[i] });
+            }
+        });
+    }
+
+    // Une vitesse doit être de type number : setSpeed(150 in mm)
+    checkSetSpeed(setSpeed: SetSpeed, accept: ValidationAcceptor): void {
+        const type = this.typeOf(setSpeed.value);
+        if (type !== 'number') {
+            accept('error', `Une vitesse doit être de type 'number' et non de type '${type ?? 'invalide'}'.`, { node: setSpeed.value });
         }
     }
 

@@ -1,53 +1,36 @@
-import { afterEach, beforeAll, describe, expect, test } from "vitest";
-import { EmptyFileSystem, type LangiumDocument } from "langium";
-import { expandToString as s } from "langium/generate";
-import { clearDocuments, parseHelper } from "langium/test";
-import { createGlucksmannServices } from "../../src/language/glucksmann-module.js";
-import { Model, isModel } from "../../src/language/generated/ast.js";
+import { beforeAll, describe, expect, test } from 'vitest';
+import { EmptyFileSystem } from 'langium';
+import { parseHelper } from 'langium/test';
+import { createGlucksmannServices } from '../../src/language/glucksmann-module.js';
+import { isAssignment, isFunctionCall, type Program } from '../../src/language/generated/ast.js';
 
-let services: ReturnType<typeof createGlucksmannServices>;
-let parse:    ReturnType<typeof parseHelper<Model>>;
-let document: LangiumDocument<Model> | undefined;
+let parse: ReturnType<typeof parseHelper<Program>>;
 
-beforeAll(async () => {
-    services = createGlucksmannServices(EmptyFileSystem);
-    parse = parseHelper<Model>(services.Glucksmann);
-
-    // activate the following if your linking test requires elements from a built-in library, for example
-    // await services.shared.workspace.WorkspaceManager.initializeWorkspace([]);
+beforeAll(() => {
+    parse = parseHelper<Program>(createGlucksmannServices(EmptyFileSystem).Glucksmann);
 });
 
-afterEach(async () => {
-    document && clearDocuments(services.shared, [ document ]);
-});
+describe('Linking', () => {
 
-describe('Linking tests', () => {
-
-    test('linking of greetings', async () => {
-        document = await parse(`
-            person Langium
-            Hello Langium!
+    test('appel de fonction et affectation', async () => {
+        const document = await parse(`
+            let void entry() {
+                var number x = 0
+                x = 1
+                go(x)
+            }
+            let void go(number d) { Forward d }
         `);
+        const [entry, go] = document.parseResult.value.functions;
+        const [decl, assignment, call] = entry.body.statements;
 
-        expect(
-            // here we first check for validity of the parsed document object by means of the reusable function
-            //  'checkDocumentValid()' to sort out (critical) typos first,
-            // and then evaluate the cross references we're interested in by checking
-            //  the referenced AST element as well as for a potential error message;
-            checkDocumentValid(document)
-                || document.parseResult.value.greetings.map(g => g.person.ref?.name || g.person.error?.message).join('\n')
-        ).toBe(s`
-            Langium
-        `);
+        expect(document.references.filter(r => r.error)).toHaveLength(0);
+        expect(isAssignment(assignment) && assignment.variable.ref === decl).toBe(true);
+        expect(isFunctionCall(call) && call.function.ref === go).toBe(true);
+    });
+
+    test('référence inconnue', async () => {
+        const document = await parse('let void entry() { inconnue() }');
+        expect(document.references.filter(r => r.error)).toHaveLength(1);
     });
 });
-
-function checkDocumentValid(document: LangiumDocument): string | undefined {
-    return document.parseResult.parserErrors.length && s`
-        Parser errors:
-          ${document.parseResult.parserErrors.map(e => e.message).join('\n  ')}
-    `
-        || document.parseResult.value === undefined && `ParseResult is 'undefined'.`
-        || !isModel(document.parseResult.value) && `Root AST object is a ${document.parseResult.value.$type}, expected a '${Model}'.`
-        || undefined;
-}

@@ -6,6 +6,7 @@
  *   - number  -> float, boolean -> bool
  *   - toutes les longueurs sont en millimètres ("30 in cm" vaut 300.0)
  *   - sans unité, une distance ou une vitesse est exprimée en mm (mm/s)
+ *   - "getDistance() in cm" convertit la mesure : c'est un nombre de cm
  *   - les angles sont en degrés
  *   - Movement/Rotation sont bloquants : durée = distance / vitesse
  */
@@ -34,13 +35,13 @@
 #define RB_PID_INTERVAL_MS 10   // PID : période d'échantillonnage (ms)
 #endif
 #ifndef RB_WHEELSPAN_MM
-#define RB_WHEELSPAN_MM 200   // écartement des roues (estimation à confirmer en mm)
+#define RB_WHEELSPAN_MM 214   // (voie + empattement) / 2 : (230 + 198) / 2, mesuré à la règle (mm)
 #endif
 #ifndef RB_DEFAULT_SPEED_MMPS
 #define RB_DEFAULT_SPEED_MMPS 100   // vitesse avant le premier setSpeed (mm/s)
 #endif
 #ifndef RB_MAX_SPEED_MMPS
-#define RB_MAX_SPEED_MMPS 500   // vitesse maximale autorisée (mm/s)
+#define RB_MAX_SPEED_MMPS 300   // vitesse maximale d'une roue (mm/s) ; limite de MotorWheel : 8000 tr/min / 80 * 188 mm = 313
 #endif
 #ifndef RB_RAMP_MS
 #define RB_RAMP_MS 300   // rampe d'accélération/décélération (ms) ; 0 = désactivée, sinon >= 100
@@ -128,10 +129,11 @@ int rbCommand(int dir, int speed) {
   return 0;
 }
 
-int rbSpeedInt() {
+// Vitesse demandée, bornée à maxSpeed (0 si elle est nulle ou négative).
+int rbSpeedInt(float maxSpeed) {
   float s = rbSpeedMMPS;
   if (!(s > 0.0f)) return 0;
-  if (s > RB_MAX_SPEED_MMPS) s = RB_MAX_SPEED_MMPS;
+  if (s > maxSpeed) s = maxSpeed;
   return (int)(s + 0.5f);
 }
 
@@ -139,10 +141,9 @@ void rbSetSpeed(float mmps) {
   rbSpeedMMPS = mmps;
 }
 
-// Exécute la commande pendant durationMs, avec rampe optionnelle
+// Exécute la commande à la vitesse sp pendant durationMs, avec rampe optionnelle
 // (la rampe montante + descendante conserve la distance parcourue).
-void rbDrive(int dir, float durationMs) {
-  int sp = rbSpeedInt();
+void rbDrive(int dir, int sp, float durationMs) {
   if (sp < 1 || !(durationMs > 0.0f)) return;
   unsigned long total = (unsigned long)(durationMs + 0.5f);
   unsigned long ramp = RB_RAMP_MS;
@@ -162,21 +163,23 @@ void rbDrive(int dir, float durationMs) {
 
 // Déplacement de distMm millimètres ; une distance négative inverse le sens.
 void rbMove(int dir, float distMm) {
-  int sp = rbSpeedInt();
+  int sp = rbSpeedInt(RB_MAX_SPEED_MMPS);
   if (sp < 1) return;
   if (distMm < 0.0f) { distMm = -distMm; dir = RB_OPPOSITE(dir); }
-  rbDrive(dir, distMm / (float)sp * 1000.0f * RB_MOVE_CALIBRATION);
+  rbDrive(dir, sp, distMm / (float)sp * 1000.0f * RB_MOVE_CALIBRATION);
 }
 
 // Rotation de deg degrés ; un angle négatif inverse le sens.
-// Vitesse tangentielle des roues : v = omega * r, avec r = empattement / sqrt(2).
+// setCarRotateXxx(v) impose omega = v / r, avec r = (wheelspan / 2) * sqrt(2)
+// (division entière, comme dans Omni4WD.cpp). Les roues tournent alors à
+// v * sqrt(2) : on borne v pour qu'elles ne dépassent pas leur maximum.
 void rbRotate(int dir, float deg) {
-  int sp = rbSpeedInt();
+  int sp = rbSpeedInt(RB_MAX_SPEED_MMPS / 1.41421356f);
   if (sp < 1) return;
   if (deg < 0.0f) { deg = -deg; dir = RB_OPPOSITE(dir); }
-  float r = (float)Omni.getWheelspan() / 1.41421356f;
+  float r = (float)(Omni.getWheelspan() / 2) * 1.41421356f;
   float rad = deg * 0.01745329252f;
-  rbDrive(dir, rad * r / (float)sp * 1000.0f * RB_ROTATE_CALIBRATION);
+  rbDrive(dir, sp, rad * r / (float)sp * 1000.0f * RB_ROTATE_CALIBRATION);
 }
 
 // Millisecondes écoulées depuis le démarrage du programme.

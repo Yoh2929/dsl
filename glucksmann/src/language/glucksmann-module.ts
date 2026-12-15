@@ -2,6 +2,7 @@ import { type Module, inject } from 'langium';
 import { createDefaultModule, createDefaultSharedModule, type DefaultSharedModuleContext, type LangiumServices, type LangiumSharedServices, type PartialLangiumServices } from 'langium/lsp';
 import { GlucksmannGeneratedModule, GlucksmannGeneratedSharedModule } from './generated/module.js';
 import { GlucksmannValidator, registerValidationChecks } from './glucksmann-validator.js';
+import { GlucksmannAcceptWeaver } from '../semantics/glucksmann-accept-weaver.js';
 
 /**
  * Declaration of custom services - add your own service classes here.
@@ -9,6 +10,9 @@ import { GlucksmannValidator, registerValidationChecks } from './glucksmann-vali
 export type GlucksmannAddedServices = {
     validation: {
         GlucksmannValidator: GlucksmannValidator
+    },
+    visitors: {
+        GlucksmannAcceptWeaver: GlucksmannAcceptWeaver
     }
 }
 
@@ -26,6 +30,9 @@ export type GlucksmannServices = LangiumServices & GlucksmannAddedServices
 export const GlucksmannModule: Module<GlucksmannServices, PartialLangiumServices & GlucksmannAddedServices> = {
     validation: {
         GlucksmannValidator: () => new GlucksmannValidator()
+    },
+    visitors: {
+        GlucksmannAcceptWeaver: (services) => new GlucksmannAcceptWeaver(services)
     }
 };
 
@@ -59,6 +66,7 @@ export function createGlucksmannServices(context: DefaultSharedModuleContext): {
     );
     shared.ServiceRegistry.register(Glucksmann);
     registerValidationChecks(Glucksmann);
+    Glucksmann.visitors.GlucksmannAcceptWeaver; // instancie le weaver, qui ajoute accept() aux noeuds de l'AST
     if (!context.connection) {
         // We don't run inside a language server
         // Therefore, initialize the configuration provider instantly
