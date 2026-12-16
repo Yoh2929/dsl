@@ -129,6 +129,8 @@ export class ArduinoCompiler implements AST.GlucksmannVisitor {
         const usesSensor = AstUtils.streamAllContents(node).some(isDistanceSensor);
         this.emitRobot();
         this.emitMovements();
+        // Sert à evaluateFirst : seule une fonction 'number' peut donner une distance ou un angle.
+        if (node.functions.some(f => f.returnType === 'number')) this.w.raw('float rbValue;   // distance ou angle renvoyé par une fonction\n');
         if (usesSensor) this.emitSensor();
         for (const fn of node.functions) fn.accept(this);
         this.emitSetup(entry, usesSensor);
@@ -228,11 +230,11 @@ export class ArduinoCompiler implements AST.GlucksmannVisitor {
     }
 
     visitUnaryExpression(node: AST.UnaryExpression): string {
-        return `(${node.operator}${node.operand.accept(this)})`;
+        return `${node.operator}${this.operand(node.operand)}`;
     }
 
     visitBinaryExpression(node: AST.BinaryExpression): string {
-        return `(${node.left.accept(this)} ${node.operator} ${node.right.accept(this)})`;
+        return `${this.operand(node.left)} ${node.operator} ${this.operand(node.right)}`;
     }
 
     visitUnitCast(node: AST.UnitCast): string {
@@ -240,9 +242,8 @@ export class ArduinoCompiler implements AST.GlucksmannVisitor {
         if (isNumberLiteral(node.operand)) {
             return this.number(Number(node.operand.value) * factor);
         }
-        const operand: string = node.operand.accept(this);
-        if (factor === 1) return operand;
-        return `(${operand} ${isConversion(node) ? '/' : '*'} ${this.number(factor)})`;
+        if (factor === 1) return node.operand.accept(this);
+        return `${this.operand(node.operand)} ${isConversion(node) ? '/' : '*'} ${this.number(factor)}`;
     }
 
     visitTimeSensor(_node: AST.TimeSensor): string {
@@ -279,18 +280,14 @@ export class ArduinoCompiler implements AST.GlucksmannVisitor {
     /** Includes, roues et Omni4WD : repris de l'exemple RB0021_Omni4WD_PID. */
     private emitRobot(): void {
         this.w.raw(`// Généré à partir de ${this.sourceName} : ne pas modifier à la main.
-// Longueurs en mm, vitesses en mm/s, angles en degrés.
 #include <PinChangeInt.h>
 #include <PinChangeIntConfig.h>
-#include <EEPROM.h>
 #define _NAMIKI_MOTOR
 #include <fuzzy_table.h>
 #include <PID_Beta6.h>
 #include <MotorWheel.h>
 #include <Omni4WD.h>
 
-// MotorWheel.cpp ne voit pas _NAMIKI_MOTOR et mesure une vitesse 6 fois trop faible :
-// on compense avec un rapport de 80 / 6 = 13 et une circonférence de 183 mm.
 irqISR(irq1, isr1);
 MotorWheel wheel1(3, 2, 4, 5, &irq1, 13, 183);
 irqISR(irq2, isr2);
@@ -305,29 +302,36 @@ Omni4WD Omni(&wheel1, &wheel2, &wheel3, &wheel4, 214);
 
     /** Même suite d'appels que Omni4WD::demoActions, avec une durée calculée. */
     private emitMovements(): void {
-        this.w.raw(`#define RAMP 300        // accélération et freinage (ms)
-float rbSpeed = 100;    // modifiée par setSpeed
-float rbValue;          // distance ou angle calculé par une fonction du programme
+        this.w.raw(`#define RAMP 300        // Vitesse max, accel et décélération en ms
+float rbSpeed = 100;    // Vitesse de base
 
-void rbMove(float mm, int maxSpeed = 300) {
-  int speed = min(min(rbSpeed, maxSpeed), fabs(mm) * 1000 / RAMP);
-  if (speed <= 0) return;
-  unsigned long ms = fabs(mm) * 1000 / speed - RAMP;
-
-  Omni.setCarSpeedMMPS(mm > 0 ? speed : -speed, RAMP);
-  for (; ms > 60000; ms -= 60000) Omni.delayMS(60000);
-  Omni.delayMS(ms);
-  if (mm > 0) Omni.setCarSlow2Stop(RAMP);
-  else Omni.delayMS(RAMP / 2);
-
-  // Coupe les moteurs, sinon le PID les fait trembler à l'arrêt.
-  wheel1.runPWM(0, DIR_ADVANCE); irq1.speedPPS = 0;
-  wheel2.runPWM(0, DIR_ADVANCE); irq2.speedPPS = 0;
-  wheel3.runPWM(0, DIR_ADVANCE); irq3.speedPPS = 0;
-  wheel4.runPWM(0, DIR_ADVANCE); irq4.speedPPS = 0;
+// Stop du robot
+void rbStop() {
+  wheel1.runPWM(0, DIR_ADVANCE);
+  wheel2.runPWM(0, DIR_ADVANCE);
+  wheel3.runPWM(0, DIR_ADVANCE);
+  wheel4.runPWM(0, DIR_ADVANCE);
+  irq1.speedPPS = irq2.speedPPS = irq3.speedPPS = irq4.speedPPS = 0;
 }
 
-// Tourner de 1 degré = parcourir PI / 180 * 214 / 2 * racine(2) = 2,64 mm.
+void rbMove(float mm, int maxSpeed = 300) {
+  float distance = fabs(mm);
+  int speed = min(rbSpeed, maxSpeed);
+  speed = min(speed, distance * 1000 / RAMP);   // trajet court : moins vite
+  if (speed <= 0) return;
+  unsigned long duration = distance * 1000 / speed - RAMP;
+
+  Omni.setCarSpeedMMPS(mm > 0 ? speed : -speed, RAMP);
+  while (duration > 60000) {   // delayMS est limité à 65 s
+    Omni.delayMS(60000);
+    duration -= 60000;
+  }
+  Omni.delayMS(duration);
+  if (mm > 0) Omni.setCarSlow2Stop(RAMP);
+  else Omni.delayMS(RAMP / 2);   // setCarSlow2Stop ne gère pas une vitesse négative
+  rbStop();
+}
+
 void rbRotate(float deg) {
   rbMove(deg * 2.641, 212);
 }
@@ -335,7 +339,7 @@ void rbRotate(float deg) {
     }
 
     private emitSensor(): void {
-        this.w.raw(`// Capteur à ultrasons (mm), 2500 si aucun obstacle.
+        this.w.raw(`
 float rbDistanceMm() {
   digitalWrite(13, HIGH);
   delayMicroseconds(10);
@@ -351,11 +355,6 @@ float rbDistanceMm() {
   TCCR1B = TCCR1B & 0xf8 | 0x01; // Pin9,Pin10 PWM 31250Hz
   TCCR2B = TCCR2B & 0xf8 | 0x01; // Pin3,Pin11 PWM 31250Hz
   Omni.PIDEnable(0.31, 0.01, 0, 10);${usesSensor ? '\n  pinMode(13, OUTPUT);\n  pinMode(6, INPUT);' : ''}
-#ifdef RB_BUILD_ID  // robot.sh : après un envoi, attend un appui sur RESET
-  unsigned long lastId;
-  EEPROM.get(0, lastId);
-  if (lastId != RB_BUILD_ID) { delay(2000); EEPROM.put(0, RB_BUILD_ID); return; }
-#endif
   ${this.fnName(entry)}();
 }
 
@@ -371,6 +370,12 @@ void loop() {}`);
     /** Toujours un décimal : en C++, 5 / 2 vaudrait 2. */
     private number(v: number): string {
         return `${Number.isInteger(v) ? v.toFixed(1) : v}f`;
+    }
+
+    /** Opérande d'un calcul : entre parenthèses si c'est lui-même un calcul, pour garder l'ordre de l'arbre. */
+    private operand(e: AST.Expression): string {
+        const code: string = e.accept(this);
+        return code.includes(' ') || code.startsWith('-') ? `(${code})` : code;
     }
 
     /** Une fonction appelée dans la valeur peut bouger le robot : on l'exécute avant de choisir la direction. */

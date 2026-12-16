@@ -1,4 +1,4 @@
-// Premier test : un carré de 30 cm, sans capteur
+// Premier test : un carré de 1 m de côté, sans capteur
 let void entry() {
     var number i = 0
     setSpeed(300 in mm)
