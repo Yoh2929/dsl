@@ -45,6 +45,7 @@ describe('Validation', () => {
         ['variable dans sa propre déclaration', entry('var number x = x + 1'), "La variable 'x' est utilisée avant sa déclaration."],
         ['variable en double', entry('var number x = 0 var number x = 1'), "La variable 'x' est déjà définie dans ce bloc."],
         ['paramètre en double', `let void go(number d, number d) { } ${entry('')}`, "Le paramètre 'd' est déjà défini."],
+        ['variable du même nom qu\'un paramètre', `let void go(number d) { var number d = 1 } ${entry('')}`, "La variable 'd' a le même nom qu'un paramètre."],
         ['vitesse booléenne', entry('setSpeed(true)'), "Une vitesse doit être de type 'number' et non de type 'boolean'."],
         ['rotation avec une unité', entry('Clock 90 in cm'), 'Une rotation doit être exprimée en degrés, sans unité de longueur.'],
     ])('%s', async (_name, program, expected) => {

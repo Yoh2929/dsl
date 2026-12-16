@@ -1,0 +1,21 @@
+// Carrés séparés, de plus en plus petits, l'un dans l'autre : 80, 60, 40 puis 20 cm
+let void carre(number cote) {
+    var number i = 0
+    loop i < 4 {
+        Forward cote in cm
+        Clock 90
+        i = i + 1
+    }
+}
+
+let void entry() {
+    var number taille = 80
+    setSpeed(300 in mm)
+    loop taille > 0 {
+        carre(taille)
+        // se place dans le coin du carré suivant, 10 cm plus à l'intérieur
+        Forward 10 in cm
+        Right 10 in cm
+        taille = taille - 20
+    }
+}

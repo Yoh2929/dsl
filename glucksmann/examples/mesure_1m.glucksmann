@@ -1,0 +1,5 @@
+// Mesure : avance de 1 m à 200 mm/s, puis s'arrête (environ 5 s)
+let void entry() {
+    setSpeed(200 in mm)
+    Forward 100 in cm
+}
