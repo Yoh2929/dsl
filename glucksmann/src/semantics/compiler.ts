@@ -300,10 +300,9 @@ Omni4WD Omni(&wheel1, &wheel2, &wheel3, &wheel4, 214);
 `);
     }
 
-    /** Même suite d'appels que Omni4WD::demoActions, avec une durée calculée. */
     private emitMovements(): void {
-        this.w.raw(`#define RAMP 300        // Vitesse max, accel et décélération en ms
-float rbSpeed = 100;    // Vitesse de base
+        this.w.raw(`#define RAMP 300       
+float rbSpeed = 100;    
 
 // Stop du robot
 void rbStop() {
@@ -317,18 +316,18 @@ void rbStop() {
 void rbMove(float mm, int maxSpeed = 300) {
   float distance = fabs(mm);
   int speed = min(rbSpeed, maxSpeed);
-  speed = min(speed, distance * 1000 / RAMP);   // trajet court : moins vite
+  speed = min(speed, distance * 1000 / RAMP); 
   if (speed <= 0) return;
   unsigned long duration = distance * 1000 / speed - RAMP;
 
   Omni.setCarSpeedMMPS(mm > 0 ? speed : -speed, RAMP);
-  while (duration > 60000) {   // delayMS est limité à 65 s
+  while (duration > 60000) {   
     Omni.delayMS(60000);
     duration -= 60000;
   }
   Omni.delayMS(duration);
   if (mm > 0) Omni.setCarSlow2Stop(RAMP);
-  else Omni.delayMS(RAMP / 2);   // setCarSlow2Stop ne gère pas une vitesse négative
+  else Omni.delayMS(RAMP / 2);   
   rbStop();
 }
 
