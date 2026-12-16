@@ -1,0 +1,13 @@
+// Test d'orientation : 3 s de pause, avance 50 cm, 3 s de pause, recule 50 cm (aucune rotation)
+let void pause(number ms) {
+    var number debut = getTimestamp()
+    loop getTimestamp() - debut < ms { }
+}
+
+let void entry() {
+    setSpeed(100 in mm)
+    pause(3000)
+    Forward 50 in cm
+    pause(3000)
+    Backward 50 in cm
+}

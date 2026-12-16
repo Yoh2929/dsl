@@ -50,7 +50,6 @@ describe('Compilation', () => {
             'rbSetSpeed(150.0f);',
             'float v_count = 0.0f;',
             'while ((v_count < 5.0f)) {',
-            'rbTick();',
             'v_count = (v_count + 1.0f);',
             'f_square();',
             '}',
@@ -77,7 +76,6 @@ describe('Compilation', () => {
             'rbSetSpeed(200.0f);',
             'float v_time = rbTimestampMs();',
             'while ((v_time < 60000.0f)) {',
-            'rbTick();',
             'float v_dist = (rbDistanceMm() / 10.0f);',
             'rbMove(RB_FORWARD, ((v_dist - 25.0f) * 10.0f));',
             'rbRotate(RB_CLOCKWISE, 90.0f);',
@@ -125,5 +123,28 @@ describe('Compilation', () => {
         const code = await compile('let void entry() { }');
         expect(code).toContain('#define RB_WHEELSPAN_MM 214 ');
         expect(code).toContain('#define RB_MAX_SPEED_MMPS 300 ');
+    });
+
+    test("à l'arrêt, les moteurs sont coupés et le PID ne tourne plus", async () => {
+        const code = await compile('let void entry() { Forward 10 in cm }');
+        expect(code).not.toContain('PIDRegulate');
+        expect(code.slice(code.indexOf('void rbDrive('), code.indexOf('void rbMove('))).toContain('rbHalt();');
+        expect(code.slice(code.indexOf('void loop()'))).not.toContain('delayMS');
+    });
+
+    test("après un envoi, le robot attend RESET avant d'exécuter entry", async () => {
+        const code = await compile('let void entry() { }');
+        expect(code).toContain('#define RB_WAIT_RESET 1 ');
+        const loop = code.slice(code.indexOf('void loop()'));
+        expect(loop.indexOf('if (!rbReady) return;')).toBeGreaterThan(0);
+        expect(loop.indexOf('if (!rbReady) return;')).toBeLessThan(loop.indexOf('f_entry();'));
+    });
+
+    test('compensation des réglages moteur absents de MotorWheel.cpp', async () => {
+        const code = await compile('let void entry() { }');
+        expect(code).toContain('#define RB_WHEEL_RATIO 13 ');
+        expect(code).toContain('#define RB_WHEEL_CIR_MM 183 ');
+        expect(code).toContain('#define RB_PID_KC 0.31f ');
+        expect(code.match(/, RB_WHEEL_RATIO, RB_WHEEL_CIR_MM\);/g)).toHaveLength(4);
     });
 });

@@ -23,7 +23,7 @@
 // Configuration (redéfinissable avant ce bloc ou via -D)
 // ---------------------------------------------------------------
 #ifndef RB_PID_KC
-#define RB_PID_KC 0.31f   // PID : gain proportionnel
+#define RB_PID_KC 0.31f   // PID : gain proportionnel (valeur de l'exemple fourni ; plus haut, le robot avance par à-coups à basse vitesse)
 #endif
 #ifndef RB_PID_TAUI
 #define RB_PID_TAUI 0.01f   // PID : temps intégral
@@ -33,6 +33,12 @@
 #endif
 #ifndef RB_PID_INTERVAL_MS
 #define RB_PID_INTERVAL_MS 10   // PID : période d'échantillonnage (ms)
+#endif
+#ifndef RB_WHEEL_RATIO
+#define RB_WHEEL_RATIO 13   // rapport de réduction vu par MotorWheel.cpp : 80 / 6 (voir Matériel)
+#endif
+#ifndef RB_WHEEL_CIR_MM
+#define RB_WHEEL_CIR_MM 183   // circonférence associée (mm) : 188 * 13 / (80 / 6)
 #endif
 #ifndef RB_WHEELSPAN_MM
 #define RB_WHEELSPAN_MM 214   // (voie + empattement) / 2 : (230 + 198) / 2, mesuré à la règle (mm)
@@ -64,24 +70,35 @@
 #ifndef RB_DIST_MAX_MM
 #define RB_DIST_MAX_MM 2500.0f   // distance renvoyée si aucun écho (mm)
 #endif
+#ifndef RB_WAIT_RESET
+#define RB_WAIT_RESET 1   // 1 = après un envoi, attend un appui sur RESET avant de démarrer
+#endif
+#ifndef RB_BUILD_ID
+#define RB_BUILD_ID rbHash(__DATE__ __TIME__)   // identifiant de cet envoi (fourni par robot.sh)
+#endif
 #ifndef RB_REPEAT_ENTRY
 #define RB_REPEAT_ENTRY 0   // 1 = relance entry() en boucle, 0 = une seule exécution
 #endif
 
 // ---------------------------------------------------------------
 // Matériel : 4 roues + Omni4WD (câblage identique à RB0021_Omni4WD_PID)
+//
+// _NAMIKI_MOTOR n'est pas vu par MotorWheel.cpp, qu'Arduino compile à part :
+// il y compte 12 impulsions par tour moteur au lieu de 2, et mesure donc une
+// vitesse 6 fois trop faible. On compense avec un rapport de réduction divisé
+// par 6, sans modifier la bibliothèque.
 // ---------------------------------------------------------------
 irqISR(irq1, isr1);
-MotorWheel wheel1(3, 2, 4, 5, &irq1);     // UL
+MotorWheel wheel1(3, 2, 4, 5, &irq1, RB_WHEEL_RATIO, RB_WHEEL_CIR_MM);     // UL
 
 irqISR(irq2, isr2);
-MotorWheel wheel2(11, 12, 14, 15, &irq2); // LL
+MotorWheel wheel2(11, 12, 14, 15, &irq2, RB_WHEEL_RATIO, RB_WHEEL_CIR_MM); // LL
 
 irqISR(irq3, isr3);
-MotorWheel wheel3(9, 8, 16, 17, &irq3);   // LR
+MotorWheel wheel3(9, 8, 16, 17, &irq3, RB_WHEEL_RATIO, RB_WHEEL_CIR_MM);   // LR
 
 irqISR(irq4, isr4);
-MotorWheel wheel4(10, 7, 18, 19, &irq4);  // UR
+MotorWheel wheel4(10, 7, 18, 19, &irq4, RB_WHEEL_RATIO, RB_WHEEL_CIR_MM);  // UR
 
 Omni4WD Omni(&wheel1, &wheel2, &wheel3, &wheel4, RB_WHEELSPAN_MM);
 
@@ -100,10 +117,43 @@ Omni4WD Omni(&wheel1, &wheel2, &wheel3, &wheel4, RB_WHEELSPAN_MM);
 
 static float rbSpeedMMPS = RB_DEFAULT_SPEED_MMPS;
 static unsigned long rbStartMs = 0;
+static bool rbReady = true;
 
-// Régulation PID (rapide si l'intervalle n'est pas écoulé).
-void rbTick() {
-  Omni.PIDRegulate();
+unsigned long rbHash(const char *s) {
+  unsigned long h = 5381UL;
+  while (*s) h = h * 33UL + (unsigned char)*s++;
+  return h;
+}
+
+// La carte redémarre toujours après un envoi. Pour que le robot ne parte pas tout
+// seul, le premier démarrage d'un nouveau programme note seulement son identifiant
+// en EEPROM ; les suivants (RESET ou mise sous tension) exécutent entry().
+// Les 2 s d'attente absorbent un éventuel double redémarrage en fin d'envoi.
+bool rbCheckReady() {
+  unsigned long id = RB_BUILD_ID, seen = 0;
+  EEPROM.get(0, seen);
+  if (seen == id) return true;
+  delay(2000);
+  EEPROM.put(0, id);
+  return false;
+}
+
+// Arrête une roue : moteur coupé et mesure de vitesse remise à zéro.
+void rbHaltWheel(MotorWheel &wheel) {
+  wheel.runPWM(0, wheel.getDesiredDir());
+  wheel.isr->speedPPS = 0;
+}
+
+// Arrêt complet. MotorWheel garde en mémoire la dernière vitesse mesurée quand
+// une roue s'arrête : si le PID continuait de tourner, il corrigerait une vitesse
+// qui n'existe plus et le robot tremblerait sur place. On coupe donc les moteurs,
+// et le PID ne tourne que pendant les mouvements (rbDrive).
+void rbHalt() {
+  Omni.setCarStop();
+  rbHaltWheel(wheel1);
+  rbHaltWheel(wheel2);
+  rbHaltWheel(wheel3);
+  rbHaltWheel(wheel4);
 }
 
 // Attente non bloquante pour le PID. Omni.delayMS() prend un unsigned int
@@ -157,8 +207,7 @@ void rbDrive(int dir, int sp, float durationMs) {
     rbCommand(dir, sp);
     rbWait(total);
   }
-  Omni.setCarStop();
-  rbTick();
+  rbHalt();
 }
 
 // Déplacement de distMm millimètres ; une distance négative inverse le sens.
@@ -208,10 +257,9 @@ void f_entry();
 // let void entry(...)
 void f_entry() {
   float v_i = 0.0f;
-  rbSetSpeed(100.0f);
+  rbSetSpeed(200.0f);
   while ((v_i < 4.0f)) {
-    rbTick();
-    rbMove(RB_FORWARD, 300.0f);
+    rbMove(RB_FORWARD, 1200.0f);
     rbRotate(RB_CLOCKWISE, 90.0f);
     v_i = (v_i + 1.0f);
   }
@@ -229,20 +277,21 @@ void setup() {
   pinMode(RB_ECHO_PIN, INPUT);
 
   Omni.PIDEnable(RB_PID_KC, RB_PID_TAUI, RB_PID_TAUD, RB_PID_INTERVAL_MS);
+#if RB_WAIT_RESET
+  rbReady = rbCheckReady();
+#endif
   rbStartMs = millis();
 }
 
 void loop() {
+  if (!rbReady) return; // programme tout juste envoyé : attend RESET
 #if RB_REPEAT_ENTRY
   f_entry();
-  Omni.setCarStop();
 #else
   static bool rbDone = false;
   if (!rbDone) {
     rbDone = true;
     f_entry();
-    Omni.setCarStop();
   }
 #endif
-  Omni.delayMS(50); // maintient la régulation PID (roues à l'arrêt)
 }
