@@ -17,8 +17,18 @@ SKETCH="generated/$NOM"
 
 node ./bin/cli.js compile "$SOURCE" -d generated
 grep -E '^ +rbSpeed = .*f;' "$SKETCH/$NOM.ino" || true
-# Identifiant unique : le robot reconnaît un nouvel envoi et attend RESET.
-"$CLI" compile -b "$CARTE" --build-property "compiler.cpp.extra_flags=-DRB_BUILD_ID=$(date +%s)UL" "$SKETCH"
+
+# On envoie une copie du .ino où setup() attend RESET après un nouvel envoi,
+# reconnu grâce à un identifiant gardé en EEPROM.
+ENVOI="$HOME/.cache/glucksmann/$NOM"
+mkdir -p "$ENVOI"
+{
+  echo '#include <EEPROM.h>'
+  sed '/^void setup()/,$ s/^  f_entry();/  unsigned long id = '"$(date +%s)"'UL, lastId;\n  EEPROM.get(0, lastId);\n  if (lastId != id) { delay(2000); EEPROM.put(0, id); return; }\n  f_entry();/' "$SKETCH/$NOM.ino"
+} > "$ENVOI/$NOM.ino"
+grep -q 'EEPROM.put' "$ENVOI/$NOM.ino" || { echo "Attente de RESET non ajoutée, envoi annulé."; exit 1; }
+
+"$CLI" compile -b "$CARTE" "$ENVOI"
 if [ "$VERIF" = 1 ]; then echo "Vérification OK, rien n'a été envoyé."; exit 0; fi
 
 PORT="$(ls /dev/ttyUSB* /dev/ttyACM* 2>/dev/null | head -n 1 || true)"
@@ -28,5 +38,5 @@ if [ ! -w "$PORT" ]; then
   sudo setfacl -m "u:$(id -un):rw" "$PORT"
 fi
 
-"$CLI" upload -b "$CARTE" -p "$PORT" "$SKETCH"
+"$CLI" upload -b "$CARTE" -p "$PORT" "$ENVOI"
 echo "Envoyé sur $PORT : $NOM. Le robot ne bouge pas : appuie sur RESET (3 s après au moins) pour démarrer."

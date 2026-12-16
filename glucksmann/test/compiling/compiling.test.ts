@@ -49,16 +49,16 @@ describe('Compilation', () => {
         expect(body(code)).toEqual([
             'rbSpeed = 150.0f;',
             'float v_count = 0.0f;',
-            'while ((v_count < 5.0f)) {',
-            'v_count = (v_count + 1.0f);',
+            'while (v_count < 5.0f) {',
+            'v_count = v_count + 1.0f;',
             'f_square();',
             '}',
         ]);
         expect(body(code, 'square')).toEqual([
-            'rbMove(&Omni4WD::setCarAdvance, 300.0f);',
-            'rbRotate(&Omni4WD::setCarRotateRight, 90.0f);',
-            'rbMove(&Omni4WD::setCarAdvance, 300.0f);',
-            'rbRotate(&Omni4WD::setCarRotateRight, 90.0f);',
+            'Omni.setCarAdvance(0);', 'rbMove(300.0f);',
+            'Omni.setCarRotateRight(0);', 'rbRotate(90.0f);',
+            'Omni.setCarAdvance(0);', 'rbMove(300.0f);',
+            'Omni.setCarRotateRight(0);', 'rbRotate(90.0f);',
         ]);
     });
 
@@ -75,10 +75,10 @@ describe('Compilation', () => {
         `)).toEqual([
             'rbSpeed = 200.0f;',
             'float v_time = (float)millis();',
-            'while ((v_time < 60000.0f)) {',
-            'float v_dist = (rbDistanceMm() / 10.0f);',
-            'rbMove(&Omni4WD::setCarAdvance, ((v_dist - 25.0f) * 10.0f));',
-            'rbRotate(&Omni4WD::setCarRotateRight, 90.0f);',
+            'while (v_time < 60000.0f) {',
+            'float v_dist = rbDistanceMm() / 10.0f;',
+            'Omni.setCarAdvance(0);', 'rbMove((v_dist - 25.0f) * 10.0f);',
+            'Omni.setCarRotateRight(0);', 'rbRotate(90.0f);',
             'v_time = (float)millis();',
             '}',
         ]);
@@ -86,18 +86,18 @@ describe('Compilation', () => {
 
     test.each([
         // Un nombre reçoit une unité : résultat en mm
-        ['Forward 2 in m', 'rbMove(&Omni4WD::setCarAdvance, 2000.0f);'],
-        ['Backward 1.5 in cm', 'rbMove(&Omni4WD::setCarBackoff, 15.0f);'],
+        ['Forward 2 in m', 'Omni.setCarAdvance(0);', 'rbMove(2000.0f);'],
+        ['Backward 1.5 in cm', 'Omni.setCarBackoff(0);', 'rbMove(15.0f);'],
         ['var number x = 30 in cm', 'float v_x = 300.0f;'],
         // Une longueur est convertie dans l'unité demandée
         ['var number x = getDistance()', 'float v_x = rbDistanceMm();'],
         ['var number x = getDistance() in mm', 'float v_x = rbDistanceMm();'],
-        ['var number x = getDistance() - (5 in cm) in cm', 'float v_x = ((rbDistanceMm() - 50.0f) / 10.0f);'],
+        ['var number x = getDistance() - (5 in cm) in cm', 'float v_x = (rbDistanceMm() - 50.0f) / 10.0f;'],
         // Une commande attend des mm : la conversion n'a pas d'effet
-        ['Forward getDistance() in cm', 'rbMove(&Omni4WD::setCarAdvance, rbDistanceMm());'],
-        ['Forward (getDistance() in cm) - 25 in cm', 'rbMove(&Omni4WD::setCarAdvance, (((rbDistanceMm() / 10.0f) - 25.0f) * 10.0f));'],
-    ])('unités : %s', async (source, expected) => {
-        expect(await compileEntry(source)).toEqual([expected]);
+        ['Forward getDistance() in cm', 'Omni.setCarAdvance(0);', 'rbMove(rbDistanceMm());'],
+        ['Forward (getDistance() in cm) - 25 in cm', 'Omni.setCarAdvance(0);', 'rbMove(((rbDistanceMm() / 10.0f) - 25.0f) * 10.0f);'],
+    ])('unités : %s', async (source, ...expected) => {
+        expect(await compileEntry(source)).toEqual(expected);
     });
 
     test('if / else, return, paramètres et opérateurs', async () => {
@@ -109,10 +109,10 @@ describe('Compilation', () => {
         `);
         expect(code).toContain('float f_pick(float v_a, bool v_b) {');
         expect(body(code, 'pick')).toEqual([
-            'if ((v_b && (!(v_a >= 2.0f)))) {',
-            'return (-v_a);',
+            'if (v_b && (!(v_a >= 2.0f))) {',
+            'return -v_a;',
             '} else {',
-            'return (v_a / 2.0f);',
+            'return v_a / 2.0f;',
             '}',
             'return 0.0f; // aucun return atteint',
         ]);
@@ -120,11 +120,16 @@ describe('Compilation', () => {
     });
 
     test.each([
-        ['Left 1', 'rbMove(&Omni4WD::setCarLeft, 1.0f);'],
-        ['Right 1', 'rbMove(&Omni4WD::setCarRight, 1.0f);'],
-        ['CounterClock 45', 'rbRotate(&Omni4WD::setCarRotateLeft, 45.0f);'],
-    ])("appelle la fonction d'Omni4WD : %s", async (source, expected) => {
-        expect(await compileEntry(source)).toEqual([expected]);
+        ['Left 1', 'Omni.setCarLeft(0);', 'rbMove(1.0f);'],
+        ['Right 1', 'Omni.setCarRight(0);', 'rbMove(1.0f);'],
+        ['CounterClock 45', 'Omni.setCarRotateLeft(0);', 'rbRotate(45.0f);'],
+    ])("appelle la fonction d'Omni4WD : %s", async (source, ...expected) => {
+        expect(await compileEntry(source)).toEqual(expected);
+    });
+
+    test('une fonction utilisée comme distance est appelée avant de choisir la direction', async () => {
+        const code = await compile('let number f() { Left 10 return 50 } let void entry() { Forward f() }');
+        expect(body(code)).toEqual(['rbValue = f_f();', 'Omni.setCarAdvance(0);', 'rbMove(rbValue);']);
     });
 
     test('réglages du robot', async () => {
@@ -138,15 +143,17 @@ describe('Compilation', () => {
         expect(await compile('let void entry() { Forward getDistance() }')).toContain('float rbDistanceMm() {');
     });
 
-    test('les moteurs sont coupés après chaque mouvement', async () => {
-        const code = await compile('let void entry() { }');
-        expect(code.match(/wheel[1-4]\.runPWM\(0, DIR_ADVANCE\); irq[1-4]\.speedPPS = 0;/g)).toHaveLength(4);
+    test.each([
+        ['var number x = 2 * (3 + 4)', 'float v_x = 2.0f * (3.0f + 4.0f);'],
+        ['var number x = 10 - (5 - 2)', 'float v_x = 10.0f - (5.0f - 2.0f);'],
+        ['var number x = 1 - -(-2)', 'float v_x = 1.0f - (-(-2.0f));'],
+    ])("les parenthèses gardent l'ordre des calculs : %s", async (source, expected) => {
+        expect(await compileEntry(source)).toEqual([expected]);
     });
 
-    test("après un envoi, le robot attend RESET avant d'exécuter entry", async () => {
+    test('les moteurs sont coupés après chaque mouvement', async () => {
         const code = await compile('let void entry() { }');
-        const setup = code.slice(code.indexOf('void setup()'));
-        expect(setup.indexOf('return;')).toBeGreaterThan(setup.indexOf('#ifdef RB_BUILD_ID'));
-        expect(setup.indexOf('f_entry();')).toBeGreaterThan(setup.indexOf('return;'));
+        expect(code.match(/wheel[1-4]\.runPWM\(0, DIR_ADVANCE\);/g)).toHaveLength(4);
+        expect(code).toContain('  rbStop();\n}');
     });
 });

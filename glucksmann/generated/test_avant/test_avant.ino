@@ -2,7 +2,6 @@
 // Longueurs en mm, vitesses en mm/s, angles en degrés.
 #include <PinChangeInt.h>
 #include <PinChangeIntConfig.h>
-#include <EEPROM.h>
 #define _NAMIKI_MOTOR
 #include <fuzzy_table.h>
 #include <PID_Beta6.h>
@@ -21,57 +20,62 @@ irqISR(irq4, isr4);
 MotorWheel wheel4(10, 7, 18, 19, &irq4, 13, 183);
 Omni4WD Omni(&wheel1, &wheel2, &wheel3, &wheel4, 214);
 
-#define RAMP 300        // accélération et freinage (ms)
-float rbSpeed = 100;    // modifiée par setSpeed
+#define RAMP 300        // durée d'accélération et de freinage (ms)
+float rbSpeed = 100;    // vitesse (mm/s), modifiée par setSpeed
 
-// Distance négative : même action avec une vitesse négative.
-void rbMove(int (Omni4WD::*action)(int), float mm, int maxSpeed = 300) {
-  int speed = min(min(rbSpeed, maxSpeed), fabs(mm) * 1000 / RAMP);
+// Coupe les moteurs, sinon le PID les fait trembler à l'arrêt.
+void rbStop() {
+  wheel1.runPWM(0, DIR_ADVANCE);
+  wheel2.runPWM(0, DIR_ADVANCE);
+  wheel3.runPWM(0, DIR_ADVANCE);
+  wheel4.runPWM(0, DIR_ADVANCE);
+  irq1.speedPPS = irq2.speedPPS = irq3.speedPPS = irq4.speedPPS = 0;
+}
+
+// Parcourt une distance (mm) dans la direction choisie juste avant.
+void rbMove(float mm, int maxSpeed = 300) {
+  float distance = fabs(mm);
+  int speed = min(rbSpeed, maxSpeed);
+  speed = min(speed, distance * 1000 / RAMP);   // trajet court : moins vite
   if (speed <= 0) return;
-  unsigned long ms = fabs(mm) * 1000 / speed - RAMP;
+  unsigned long duration = distance * 1000 / speed - RAMP;
 
-  (Omni.*action)(0);
   Omni.setCarSpeedMMPS(mm > 0 ? speed : -speed, RAMP);
-  for (; ms > 60000; ms -= 60000) Omni.delayMS(60000);
-  Omni.delayMS(ms);
+  while (duration > 60000) {   // delayMS est limité à 65 s
+    Omni.delayMS(60000);
+    duration -= 60000;
+  }
+  Omni.delayMS(duration);
   if (mm > 0) Omni.setCarSlow2Stop(RAMP);
-  else Omni.delayMS(RAMP / 2);
-
-  // Coupe les moteurs, sinon le PID les fait trembler à l'arrêt.
-  wheel1.runPWM(0, DIR_ADVANCE); irq1.speedPPS = 0;
-  wheel2.runPWM(0, DIR_ADVANCE); irq2.speedPPS = 0;
-  wheel3.runPWM(0, DIR_ADVANCE); irq3.speedPPS = 0;
-  wheel4.runPWM(0, DIR_ADVANCE); irq4.speedPPS = 0;
+  else Omni.delayMS(RAMP / 2);   // setCarSlow2Stop ne gère pas une vitesse négative
+  rbStop();
 }
 
 // Tourner de 1 degré = parcourir PI / 180 * 214 / 2 * racine(2) = 2,64 mm.
-void rbRotate(int (Omni4WD::*action)(int), float deg) {
-  rbMove(action, deg * 2.641, 212);
+void rbRotate(float deg) {
+  rbMove(deg * 2.641, 212);
 }
 
 void f_pause(float v_ms) {
   float v_debut = (float)millis();
-  while ((((float)millis() - v_debut) < v_ms)) {
+  while (((float)millis() - v_debut) < v_ms) {
   }
 }
 
 void f_entry() {
   rbSpeed = 100.0f;
   f_pause(3000.0f);
-  rbMove(&Omni4WD::setCarAdvance, 500.0f);
+  Omni.setCarAdvance(0);
+  rbMove(500.0f);
   f_pause(3000.0f);
-  rbMove(&Omni4WD::setCarBackoff, 500.0f);
+  Omni.setCarBackoff(0);
+  rbMove(500.0f);
 }
 
 void setup() {
   TCCR1B = TCCR1B & 0xf8 | 0x01; // Pin9,Pin10 PWM 31250Hz
   TCCR2B = TCCR2B & 0xf8 | 0x01; // Pin3,Pin11 PWM 31250Hz
   Omni.PIDEnable(0.31, 0.01, 0, 10);
-#ifdef RB_BUILD_ID  // robot.sh : après un envoi, attend un appui sur RESET
-  unsigned long lastId;
-  EEPROM.get(0, lastId);
-  if (lastId != RB_BUILD_ID) { delay(2000); EEPROM.put(0, RB_BUILD_ID); return; }
-#endif
   f_entry();
 }
 

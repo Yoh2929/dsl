@@ -1,36 +1,9 @@
-import type {
-    AbstractVariable,
-    Assignment,
-    BinaryExpression,
-    Block,
-    BooleanLiteral,
-    DistanceSensor,
-    Expression,
-    FunctionCall,
-    FunctionDef,
-    GlucksmannVisitor,
-    If,
-    Literal,
-    Loop,
-    Movement,
-    NumberLiteral,
-    Program,
-    Return,
-    RobotCommand,
-    Rotation,
-    SetSpeed,
-    Statement,
-    TimeSensor,
-    UnaryExpression,
-    UnitCast,
-    VariableDeclaration,
-    VariableFunDeclaration,
-    VariableRef,
-} from './glucksmann-visitor.js';
+import type * as AST from './glucksmann-visitor.js';
 import type { Program as AstProgram } from '../language/generated/ast.js';
 import {
     isBinaryExpression,
     isDistanceSensor,
+    isFunctionCall,
     isNumberLiteral,
     isReturn,
     isUnaryExpression,
@@ -44,7 +17,7 @@ import { AstUtils } from 'langium';
  * l'accept-weaver ajoute la méthode accept() aux noeuds de l'AST.
  */
 export function compileToArduino(model: AstProgram, sourceName: string): string {
-    return new ArduinoCompiler(sourceName).compile(model as unknown as Program);
+    return new ArduinoCompiler(sourceName).compile(model as unknown as AST.Program);
 }
 
 /* ------------------------------------------------------------------ */
@@ -96,16 +69,6 @@ const UNIT_TO_MM: Record<string, number> = { mm: 1, cm: 10, m: 1000 };
 
 const C_TYPES: Record<string, string> = { number: 'float', boolean: 'bool', void: 'void' };
 
-/** Fonction d'Omni4WD appelée pour chaque direction. */
-const ACTIONS: Record<string, string> = {
-    Forward: 'setCarAdvance',
-    Backward: 'setCarBackoff',
-    Left: 'setCarLeft',
-    Right: 'setCarRight',
-    Clock: 'setCarRotateRight',
-    CounterClock: 'setCarRotateLeft',
-};
-
 /* ------------------------------------------------------------------ */
 /*  Unités                                                             */
 /* ------------------------------------------------------------------ */
@@ -114,7 +77,7 @@ const ACTIONS: Record<string, string> = {
  * Vrai si l'expression vaut déjà une longueur en mm (mesure du capteur ou
  * "30 in cm"), et non un simple nombre auquel "in" donnerait une unité.
  */
-function isLengthInMm(e: Expression): boolean {
+function isLengthInMm(e: AST.Expression): boolean {
     if (isDistanceSensor(e)) return true;
     if (isUnitCast(e)) return !isConversion(e);
     if (isUnaryExpression(e)) return isLengthInMm(e.operand);
@@ -132,7 +95,7 @@ function isLengthInMm(e: Expression): boolean {
  *  - x est un nombre (30 in cm) : on lui donne une unité, le résultat est en mm ;
  *  - x est une longueur (getDistance() in cm) : on la convertit en nombre de cm.
  */
-function isConversion(cast: UnitCast): boolean {
+function isConversion(cast: AST.UnitCast): boolean {
     return isLengthInMm(cast.operand);
 }
 
@@ -145,19 +108,19 @@ function isConversion(cast: UnitCast): boolean {
  * Les instructions écrivent dans le CodeWriter, les expressions renvoient
  * le texte C++ correspondant.
  */
-export class ArduinoCompiler implements GlucksmannVisitor {
+export class ArduinoCompiler implements AST.GlucksmannVisitor {
     private readonly w = new CodeWriter();
 
     constructor(private readonly sourceName: string) {}
 
-    compile(program: Program): string {
+    compile(program: AST.Program): string {
         program.accept(this);
         return this.w.toString();
     }
 
     /* --------------------- programme et fonctions ------------------- */
 
-    visitProgram(node: Program): void {
+    visitProgram(node: AST.Program): void {
         const entry = node.functions.find(f => f.name === 'entry');
         if (!entry) {
             throw new Error("Le programme doit contenir une fonction 'entry'.");
@@ -166,12 +129,14 @@ export class ArduinoCompiler implements GlucksmannVisitor {
         const usesSensor = AstUtils.streamAllContents(node).some(isDistanceSensor);
         this.emitRobot();
         this.emitMovements();
+        // Sert à evaluateFirst : seule une fonction 'number' peut donner une distance ou un angle.
+        if (node.functions.some(f => f.returnType === 'number')) this.w.raw('float rbValue;   // distance ou angle renvoyé par une fonction\n');
         if (usesSensor) this.emitSensor();
         for (const fn of node.functions) fn.accept(this);
         this.emitSetup(entry, usesSensor);
     }
 
-    visitFunctionDef(node: FunctionDef): void {
+    visitFunctionDef(node: AST.FunctionDef): void {
         const params = node.params.map(p => p.accept(this)).join(', ');
         this.w.open(`${this.cType(node.returnType)} ${this.fnName(node)}(${params})`);
         node.body.accept(this);
@@ -185,34 +150,34 @@ export class ArduinoCompiler implements GlucksmannVisitor {
         this.w.line();
     }
 
-    visitVariableFunDeclaration(node: VariableFunDeclaration): string {
+    visitVariableFunDeclaration(node: AST.VariableFunDeclaration): string {
         return `${this.cType(node.type)} ${this.varName(node)}`;
     }
 
-    visitBlock(node: Block): void {
+    visitBlock(node: AST.Block): void {
         for (const stmt of node.statements) stmt.accept(this);
     }
 
     /* ------------------------- instructions ------------------------- */
 
-    visitVariableDeclaration(node: VariableDeclaration): void {
+    visitVariableDeclaration(node: AST.VariableDeclaration): void {
         const init = node.initialValue
             ? node.initialValue.accept(this)
             : (node.type === 'boolean' ? 'false' : '0.0f');
         this.w.line(`${this.cType(node.type)} ${this.varName(node)} = ${init};`);
     }
 
-    visitAssignment(node: Assignment): void {
+    visitAssignment(node: AST.Assignment): void {
         this.w.line(`${this.varName(node.variable.ref)} = ${node.value.accept(this)};`);
     }
 
-    visitLoop(node: Loop): void {
+    visitLoop(node: AST.Loop): void {
         this.w.open(`while (${node.condition.accept(this)})`);
         node.body.accept(this);
         this.w.close();
     }
 
-    visitIf(node: If): void {
+    visitIf(node: AST.If): void {
         this.w.open(`if (${node.condition.accept(this)})`);
         node.thenBlock.accept(this);
         if (node.elseBlock) {
@@ -222,64 +187,75 @@ export class ArduinoCompiler implements GlucksmannVisitor {
         this.w.close();
     }
 
-    visitReturn(node: Return): void {
+    visitReturn(node: AST.Return): void {
         this.w.line(node.value ? `return ${node.value.accept(this)};` : 'return;');
     }
 
-    visitMovement(node: Movement): void {
-        this.w.line(`rbMove(&Omni4WD::${ACTIONS[node.direction]}, ${this.lengthInMm(node.value)});`);
+    visitMovement(node: AST.Movement): void {
+        const mm = this.evaluateFirst(node.value, this.lengthInMm(node.value));
+        switch (node.direction) {
+            case 'Forward': this.w.line('Omni.setCarAdvance(0);'); break;
+            case 'Backward': this.w.line('Omni.setCarBackoff(0);'); break;
+            case 'Left': this.w.line('Omni.setCarLeft(0);'); break;
+            case 'Right': this.w.line('Omni.setCarRight(0);'); break;
+        }
+        this.w.line(`rbMove(${mm});`);
     }
 
-    visitRotation(node: Rotation): void {
-        this.w.line(`rbRotate(&Omni4WD::${ACTIONS[node.direction]}, ${node.angle.accept(this)});`);
+    visitRotation(node: AST.Rotation): void {
+        const deg = this.evaluateFirst(node.angle, node.angle.accept(this));
+        switch (node.direction) {
+            case 'Clock': this.w.line('Omni.setCarRotateRight(0);'); break;
+            case 'CounterClock': this.w.line('Omni.setCarRotateLeft(0);'); break;
+        }
+        this.w.line(`rbRotate(${deg});`);
     }
 
-    visitSetSpeed(node: SetSpeed): void {
+    visitSetSpeed(node: AST.SetSpeed): void {
         this.w.line(`rbSpeed = ${this.lengthInMm(node.value)};`);
     }
 
     /* ---------------------------- expressions ----------------------- */
 
-    visitNumberLiteral(node: NumberLiteral): string {
+    visitNumberLiteral(node: AST.NumberLiteral): string {
         return this.number(Number(node.value));
     }
 
-    visitBooleanLiteral(node: BooleanLiteral): string {
+    visitBooleanLiteral(node: AST.BooleanLiteral): string {
         return node.value ? 'true' : 'false';
     }
 
-    visitVariableRef(node: VariableRef): string {
+    visitVariableRef(node: AST.VariableRef): string {
         return this.varName(node.variable.ref);
     }
 
-    visitUnaryExpression(node: UnaryExpression): string {
-        return `(${node.operator}${node.operand.accept(this)})`;
+    visitUnaryExpression(node: AST.UnaryExpression): string {
+        return `${node.operator}${this.operand(node.operand)}`;
     }
 
-    visitBinaryExpression(node: BinaryExpression): string {
-        return `(${node.left.accept(this)} ${node.operator} ${node.right.accept(this)})`;
+    visitBinaryExpression(node: AST.BinaryExpression): string {
+        return `${this.operand(node.left)} ${node.operator} ${this.operand(node.right)}`;
     }
 
-    visitUnitCast(node: UnitCast): string {
+    visitUnitCast(node: AST.UnitCast): string {
         const factor = UNIT_TO_MM[node.unit];
         if (isNumberLiteral(node.operand)) {
             return this.number(Number(node.operand.value) * factor);
         }
-        const operand: string = node.operand.accept(this);
-        if (factor === 1) return operand;
-        return `(${operand} ${isConversion(node) ? '/' : '*'} ${this.number(factor)})`;
+        if (factor === 1) return node.operand.accept(this);
+        return `${this.operand(node.operand)} ${isConversion(node) ? '/' : '*'} ${this.number(factor)}`;
     }
 
-    visitTimeSensor(_node: TimeSensor): string {
+    visitTimeSensor(_node: AST.TimeSensor): string {
         return '(float)millis()';
     }
 
-    visitDistanceSensor(_node: DistanceSensor): string {
+    visitDistanceSensor(_node: AST.DistanceSensor): string {
         return 'rbDistanceMm()';
     }
 
     /** Un appel est à la fois une instruction et une expression. */
-    visitFunctionCall(node: FunctionCall): string {
+    visitFunctionCall(node: AST.FunctionCall): string {
         const fn = node.function.ref;
         if (!fn) throw new Error(`Fonction non résolue : '${node.function.$refText}'`);
         const call = `${this.fnName(fn)}(${node.arguments.map(a => a.accept(this)).join(', ')})`;
@@ -289,11 +265,11 @@ export class ArduinoCompiler implements GlucksmannVisitor {
 
     /* ------- concepts abstraits : jamais instanciés par le parser ---- */
 
-    visitAbstractVariable(node: AbstractVariable): never { return this.unsupported(node); }
-    visitExpression(node: Expression): never { return this.unsupported(node); }
-    visitLiteral(node: Literal): never { return this.unsupported(node); }
-    visitStatement(node: Statement): never { return this.unsupported(node); }
-    visitRobotCommand(node: RobotCommand): never { return this.unsupported(node); }
+    visitAbstractVariable(node: AST.AbstractVariable): never { return this.unsupported(node); }
+    visitExpression(node: AST.Expression): never { return this.unsupported(node); }
+    visitLiteral(node: AST.Literal): never { return this.unsupported(node); }
+    visitStatement(node: AST.Statement): never { return this.unsupported(node); }
+    visitRobotCommand(node: AST.RobotCommand): never { return this.unsupported(node); }
 
     private unsupported(node: { $type: string }): never {
         throw new Error(`Concept non supporté par le compilateur : ${node.$type}`);
@@ -304,18 +280,14 @@ export class ArduinoCompiler implements GlucksmannVisitor {
     /** Includes, roues et Omni4WD : repris de l'exemple RB0021_Omni4WD_PID. */
     private emitRobot(): void {
         this.w.raw(`// Généré à partir de ${this.sourceName} : ne pas modifier à la main.
-// Longueurs en mm, vitesses en mm/s, angles en degrés.
 #include <PinChangeInt.h>
 #include <PinChangeIntConfig.h>
-#include <EEPROM.h>
 #define _NAMIKI_MOTOR
 #include <fuzzy_table.h>
 #include <PID_Beta6.h>
 #include <MotorWheel.h>
 #include <Omni4WD.h>
 
-// MotorWheel.cpp ne voit pas _NAMIKI_MOTOR et mesure une vitesse 6 fois trop faible :
-// on compense avec un rapport de 80 / 6 = 13 et une circonférence de 183 mm.
 irqISR(irq1, isr1);
 MotorWheel wheel1(3, 2, 4, 5, &irq1, 13, 183);
 irqISR(irq2, isr2);
@@ -328,40 +300,45 @@ Omni4WD Omni(&wheel1, &wheel2, &wheel3, &wheel4, 214);
 `);
     }
 
-    /** Même suite d'appels que Omni4WD::demoActions, avec une durée calculée. */
     private emitMovements(): void {
-        this.w.raw(`#define RAMP 300        // accélération et freinage (ms)
-float rbSpeed = 100;    // modifiée par setSpeed
+        this.w.raw(`#define RAMP 300       
+float rbSpeed = 100;    
 
-// Distance négative : même action avec une vitesse négative.
-void rbMove(int (Omni4WD::*action)(int), float mm, int maxSpeed = 300) {
-  int speed = min(min(rbSpeed, maxSpeed), fabs(mm) * 1000 / RAMP);
-  if (speed <= 0) return;
-  unsigned long ms = fabs(mm) * 1000 / speed - RAMP;
-
-  (Omni.*action)(0);
-  Omni.setCarSpeedMMPS(mm > 0 ? speed : -speed, RAMP);
-  for (; ms > 60000; ms -= 60000) Omni.delayMS(60000);
-  Omni.delayMS(ms);
-  if (mm > 0) Omni.setCarSlow2Stop(RAMP);
-  else Omni.delayMS(RAMP / 2);
-
-  // Coupe les moteurs, sinon le PID les fait trembler à l'arrêt.
-  wheel1.runPWM(0, DIR_ADVANCE); irq1.speedPPS = 0;
-  wheel2.runPWM(0, DIR_ADVANCE); irq2.speedPPS = 0;
-  wheel3.runPWM(0, DIR_ADVANCE); irq3.speedPPS = 0;
-  wheel4.runPWM(0, DIR_ADVANCE); irq4.speedPPS = 0;
+// Stop du robot
+void rbStop() {
+  wheel1.runPWM(0, DIR_ADVANCE);
+  wheel2.runPWM(0, DIR_ADVANCE);
+  wheel3.runPWM(0, DIR_ADVANCE);
+  wheel4.runPWM(0, DIR_ADVANCE);
+  irq1.speedPPS = irq2.speedPPS = irq3.speedPPS = irq4.speedPPS = 0;
 }
 
-// Tourner de 1 degré = parcourir PI / 180 * 214 / 2 * racine(2) = 2,64 mm.
-void rbRotate(int (Omni4WD::*action)(int), float deg) {
-  rbMove(action, deg * 2.641, 212);
+void rbMove(float mm, int maxSpeed = 300) {
+  float distance = fabs(mm);
+  int speed = min(rbSpeed, maxSpeed);
+  speed = min(speed, distance * 1000 / RAMP); 
+  if (speed <= 0) return;
+  unsigned long duration = distance * 1000 / speed - RAMP;
+
+  Omni.setCarSpeedMMPS(mm > 0 ? speed : -speed, RAMP);
+  while (duration > 60000) {   
+    Omni.delayMS(60000);
+    duration -= 60000;
+  }
+  Omni.delayMS(duration);
+  if (mm > 0) Omni.setCarSlow2Stop(RAMP);
+  else Omni.delayMS(RAMP / 2);   
+  rbStop();
+}
+
+void rbRotate(float deg) {
+  rbMove(deg * 2.641, 212);
 }
 `);
     }
 
     private emitSensor(): void {
-        this.w.raw(`// Capteur à ultrasons (mm), 2500 si aucun obstacle.
+        this.w.raw(`
 float rbDistanceMm() {
   digitalWrite(13, HIGH);
   delayMicroseconds(10);
@@ -372,16 +349,11 @@ float rbDistanceMm() {
 `);
     }
 
-    private emitSetup(entry: FunctionDef, usesSensor: boolean): void {
+    private emitSetup(entry: AST.FunctionDef, usesSensor: boolean): void {
         this.w.raw(`void setup() {
   TCCR1B = TCCR1B & 0xf8 | 0x01; // Pin9,Pin10 PWM 31250Hz
   TCCR2B = TCCR2B & 0xf8 | 0x01; // Pin3,Pin11 PWM 31250Hz
   Omni.PIDEnable(0.31, 0.01, 0, 10);${usesSensor ? '\n  pinMode(13, OUTPUT);\n  pinMode(6, INPUT);' : ''}
-#ifdef RB_BUILD_ID  // robot.sh : après un envoi, attend un appui sur RESET
-  unsigned long lastId;
-  EEPROM.get(0, lastId);
-  if (lastId != RB_BUILD_ID) { delay(2000); EEPROM.put(0, RB_BUILD_ID); return; }
-#endif
   ${this.fnName(entry)}();
 }
 
@@ -399,17 +371,30 @@ void loop() {}`);
         return `${Number.isInteger(v) ? v.toFixed(1) : v}f`;
     }
 
+    /** Opérande d'un calcul : entre parenthèses si c'est lui-même un calcul, pour garder l'ordre de l'arbre. */
+    private operand(e: AST.Expression): string {
+        const code: string = e.accept(this);
+        return code.includes(' ') || code.startsWith('-') ? `(${code})` : code;
+    }
+
+    /** Une fonction appelée dans la valeur peut bouger le robot : on l'exécute avant de choisir la direction. */
+    private evaluateFirst(e: AST.Expression, code: string): string {
+        if (!AstUtils.streamAst(e).some(isFunctionCall)) return code;
+        this.w.line(`rbValue = ${code};`);
+        return 'rbValue';
+    }
+
     /** Longueur attendue par une commande du robot : toujours en mm, même pour "getDistance() in cm". */
-    private lengthInMm(e: Expression): string {
+    private lengthInMm(e: AST.Expression): string {
         return isUnitCast(e) && isConversion(e) ? this.lengthInMm(e.operand) : e.accept(this);
     }
 
     /** Préfixes f_ et v_ : évitent les mots réservés de C++ et d'Arduino (int, HIGH, min...). */
-    private fnName(fn: FunctionDef): string {
+    private fnName(fn: AST.FunctionDef): string {
         return `f_${fn.name}`;
     }
 
-    private varName(v: AbstractVariable | undefined): string {
+    private varName(v: AST.AbstractVariable | undefined): string {
         return `v_${v!.name}`;
     }
 }
