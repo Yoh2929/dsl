@@ -3,8 +3,8 @@ import { startLanguageServer } from 'langium/lsp';
 import { BrowserMessageReader, BrowserMessageWriter, createConnection } from 'vscode-languageserver/browser.js';
 import { createGlucksmannServices } from './glucksmann-module.js';
 import { Program } from './generated/ast.js';
-import { Scene } from '../web/simulator/scene.js';
 import { Interpreter } from './interpreter.js';
+import { createScene } from '../web/simulator/scene.js';
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -25,18 +25,26 @@ function getModelFromUri(uri: string): Program | undefined {
     return undefined;
 }
 
-connection.onNotification("custom/hello", (uri: string) => {
-    connection.sendNotification("custom/hello", "World");
+connection.onNotification("custom/validate", (uri: string) => {
+    const document = shared.workspace.LangiumDocuments.getDocument(URI.parse(uri));
+    const errors = (document?.diagnostics ?? [])
+        .filter((d) => d.severity === 1)
+        .map((d) => `Ligne ${d.range.start.line + 1} : ${d.message}`);
+    
+    const parserErrors = (document?.parseResult.parserErrors ?? [])
+        .map((e) => `Ligne ${e.token.startLine ?? "?"} : ${e.message}`);
+    const all = [...new Set([...errors, ...parserErrors])];
+    connection.sendNotification("custom/validateResult", { valid: all.length === 0, errors: all });
 });
 
-connection.onNotification("custom/execute", (uri: string) => {
-    const model = getModelFromUri(uri);
+connection.onNotification("custom/execute", (params: { uri: string; scene: string }) => {
+    const model = getModelFromUri(params.uri);
     if (!model) {
         connection.sendNotification('custom/executeResult', { error: 'Programme invalide' });
         return;
     }
     try {
-        const scene = new Scene();
+        const scene = createScene(params.scene);
         new Interpreter(scene).run(model);
         connection.sendNotification('custom/executeResult', {
             size: { x: scene.size.x, y: scene.size.y },

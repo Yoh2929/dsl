@@ -80,25 +80,21 @@ export class Ray {
         }
     }
 
-    getPoiFinder() : (p1: Vector, p2: Vector) => Vector | undefined{
-        return (p1:Vector, p2:Vector) : Vector | undefined =>{
-            const P = p1.minus(p2);
-            const V = this.vector;
-    
-            const den = P.x*V.y-V.x*P.y;
-            if (den != 0) {
-                const I = p1.minus(this.origin);
-    
-                let nomT = I.x*V.y - V.x*I.y;
-                let nomU = P.x*I.y - I.x*P.y;
-                let t = nomT / den;
-                let u = -nomU / den;
-    
-                if (t > 0 && t < 1 && u > 0) {
-                    return p1.plus(P.scale(-t));
-                }
+    getPoiFinder() : (p1: Vector, p2: Vector) => Vector | undefined {
+        return (p1: Vector, p2: Vector) : Vector | undefined => {
+            const r = this.vector;
+            const s = p2.minus(p1);
+            const den = r.x * s.y - r.y * s.x;
+            if (Math.abs(den) < 1e-9) return undefined;
+
+            const q = p1.minus(this.origin);
+            const u = (q.x * s.y - q.y * s.x) / den;
+            const t = (q.x * r.y - q.y * r.x) / den;
+
+            if (u >= 0 && u <= 1 && t >= 0 && t <= 1) {
+                return this.origin.plus(r.scale(u));
             }
             return undefined;
-        }
+        };
     }
 }

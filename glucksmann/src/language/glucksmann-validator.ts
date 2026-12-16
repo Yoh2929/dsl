@@ -1,5 +1,5 @@
 import { AstUtils, type ValidationAcceptor, type ValidationChecks } from 'langium';
-import type { FunctionDef, GlucksmannAstType, Program, Expression, Movement, VariableDeclaration, Loop, If, Rotation, Assignment, SetSpeed, FunctionCall, VariableRef, Block } from './generated/ast.js';
+import type { FunctionDef, GlucksmannAstType, Program, Expression, Movement, VariableDeclaration, Loop, If, Rotation, Assignment, SetSpeed, FunctionCall, VariableRef, Block, BinaryExpression } from './generated/ast.js';
 import type { GlucksmannServices } from './glucksmann-module.js';
 import { isBooleanLiteral, isNumberLiteral, isReturn, isVariableRef, isBinaryExpression, isUnitCast, isTimeSensor, isDistanceSensor, isFunctionCall, isUnaryExpression, isVariableDeclaration } from './generated/ast.js';
 
@@ -22,7 +22,8 @@ export function registerValidationChecks(services: GlucksmannServices) {
         SetSpeed: validator.checkSetSpeed,
         Loop: validator.checkConditionLoop,
         Rotation: validator.checkRotation,
-        If: validator.checkConditionif
+        If: validator.checkConditionif,
+        BinaryExpression: validator.checkDivisionByZero
     };
     registry.register(checks, validator);
 }
@@ -269,5 +270,12 @@ export class GlucksmannValidator {
             accept('error', `Une rotation doit avoir un angle de type 'number' et non de type '${type ?? 'invalide'}'.`, { node: rotation.angle });
         }
     }
+
+    // On ne peut pas faire de division par 0
+    checkDivisionByZero(expr: BinaryExpression, accept: ValidationAcceptor): void {
+    if (expr.operator === '/' && isNumberLiteral(expr.right) && expr.right.value === 0) {
+        accept('error', 'Division par 0.', { node: expr.right });
+    }
+}
     
 }

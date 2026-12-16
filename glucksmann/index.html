@@ -10,10 +10,14 @@
         <main>
             <h1>RoboML in Langium</h1>
             <div id="buttons">
-                <input class="build" type="button" value="Parse and Validate" onclick="window.hello()">
+                <input class="build" type="button" value="Parse and Validate" onclick="window.typecheck()">
                 <input class="build" type="button" value="Execute Simulation" onclick="window.execute()">
                 <input class="build" type="button" value="Restart Simulation" onclick="window.resetSimulation()">
                 <input class="build" type="button" value="Clear Data" onclick="window.setup()">
+                <select class="build" id="scene" onchange="window.changeScene(this.value)">
+                    <option value="base">De base</option>
+                    <option value="obstacle">Avec obstacle</option>
+                </select>
             </div>
 
             <div id="page-wrapper">
@@ -35,7 +39,9 @@
                         <span class="close">&times;</span>
                         <h2>RoboML Type checking errors</h2>
                     </div>
-                    <div class="modal-body"></div>
+                    <div class="modal-body">
+                        Your code contains errors.
+                    </div>
                 </div>
             </div>
 

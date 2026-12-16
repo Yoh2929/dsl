@@ -3,6 +3,7 @@ import { Scene } from './simulator/scene.js';
 import { Wall } from './lib/wall.js';
 import { Robot } from './lib/robot.js';
 import p5 from "./lib/sketch.js";
+import * as monaco from 'monaco-editor';
 
 // TODO : call it in setupClassic.ts
 /**
@@ -38,24 +39,26 @@ export function setup(client: MonacoLanguageClient, uri: string) {
         console.log(`Hello ${person}!`)
     });
 
-    const typecheck = (async (input: any) => {
+    const typecheck = (async (/* input: string */) => {
         console.info('typechecking current code...');
 
-        const errors: any[] = []; // BONUS : Implement new semantics for typechecking
-        
-        if(errors.length > 0){
-            const modal = document.getElementById("errorModal")! as HTMLElement;
-            
-            modal.style.display = "block";
+        const errors = monaco.editor
+            .getModelMarkers({ resource: monaco.Uri.parse(uri) })
+            .filter(m => m.severity === monaco.MarkerSeverity.Error);
+
+        if (errors.length > 0) {
+            console.error(errors.map(m => `Ligne ${m.startLineNumber} : ${m.message}`));
+            errorModal.style.display = "block";
         } else {
-            const modal = document.getElementById("validModal")! as HTMLElement;
-            modal.style.display = "block";
+            validModal.style.display = "block";
         }
     });
 
     const onExecuteResult = (async (scene: Scene | { error: string }) => {
         if ((scene as any).error) {
             console.error((scene as any).error);
+            const msg = errorModal.querySelector("p, .modal-body");
+            if (msg) msg.textContent = (scene as any).error;
             errorModal.style.display = "block";
             return;
         }
@@ -105,5 +108,9 @@ export function setup(client: MonacoLanguageClient, uri: string) {
     win.hello = () => client.sendNotification('custom/hello', uri);
     win.execute = () => client.sendNotification('custom/execute', uri);
     // to adapt
-    win.typecheck = typecheck;
+    win.typecheck = () => typecheck();
+
+    let currentScene = "base";
+    win.changeScene = (name: string) => { currentScene = name; };
+    win.execute = () => client.sendNotification('custom/execute', { uri, scene: currentScene });
 }

@@ -29,13 +29,38 @@ export class BaseScene{
 }
 
 // You can add new Scenes here
-export class Scene extends BaseScene{
-    constructor(size:Vector = new Vector(10000,10000)){
+
+function addSquare(scene: BaseScene, x: number, y: number, s: number) {
+    scene.entities.push(new Entities.Wall(new Vector(x, y),         new Vector(x + s, y)));
+    scene.entities.push(new Entities.Wall(new Vector(x + s, y),     new Vector(x + s, y + s)));
+    scene.entities.push(new Entities.Wall(new Vector(x + s, y + s), new Vector(x, y + s)));
+    scene.entities.push(new Entities.Wall(new Vector(x, y + s),     new Vector(x, y)));
+}
+
+export class SquaresScene extends BaseScene {
+    constructor(size: Vector = new Vector(10000, 10000)) {
         super(size);
-        this.entities.push(new Entities.Wall(new Vector(500,0), new Vector(500,500)));
-        this.entities.push(new Entities.Wall(new Vector(500,500), new Vector(1000,500)));
-        this.entities.push(new Entities.Wall(new Vector(1000,500), new Vector(1000,1000)));
-        this.entities.push(new Entities.Wall(new Vector(1000,1000), new Vector(1500,1000)));
-        this.entities.push(new Entities.Wall(new Vector(1500,1000), new Vector(1500,1500)));
+        const cx = size.x / 2;
+        const cy = size.y / 2;
+        const s = 500;
+
+        addSquare(this, cx - 1200, cy - s / 2, s);
+        addSquare(this, cx + 700,  cy - s / 2, s);
+        addSquare(this, cx - s / 2, cy - 1200, s);
+        addSquare(this, cx - s / 2, cy + 700,  s);
     }
+}
+
+export class ObstacleScene extends BaseScene {
+    constructor(size: Vector = new Vector(10000, 10000)) {
+        super(size);
+        addSquare(this, 7000, 4700, 600);
+        addSquare(this, 3500, 2000, 800);
+        addSquare(this, 3000, 7500, 800);
+        addSquare(this, 6200, 8000, 800);
+    }
+}
+
+export function createScene(name: string): BaseScene {
+    return name === "obstacle" ? new ObstacleScene() : new SquaresScene();
 }

@@ -17,7 +17,7 @@ class ReturnSignal {
 export class Interpreter {
     scene: BaseScene;
     program!: Program;
-    // Pile de portées : une Map de variables par appel de fonction
+    // Pile
     private scopes: Map<string, number>[] = [];
 
     constructor(scene: BaseScene) {
@@ -31,7 +31,7 @@ export class Interpreter {
         this.callFunction(entry, []);
     }
 
-    // ---------- Fonctions ----------
+    // Fonctions
     private callFunction(fn: FunctionDef, args: number[]): number {
         const scope = new Map<string, number>();
         fn.params.forEach((p, i) => scope.set(p.name, args[i] ?? 0));
@@ -51,7 +51,7 @@ export class Interpreter {
         return this.scopes[this.scopes.length - 1];
     }
 
-    // ---------- Instructions ----------
+    // Instructions
     executeBlock(block: Block): void {
         for (const statement of block.statements) {
             this.executeStatement(statement);
@@ -79,10 +79,10 @@ export class Interpreter {
         } else if (isSetSpeed(statement)) {
             this.scene.robot.speed = this.evaluate(statement.value);
         } else if (isLoop(statement)) {
-            let guard = 0;
+            let infinie = 0;
             while (this.evaluate(statement.condition) !== 0) {
                 this.executeBlock(statement.body);
-                if (++guard > 100000) throw new Error('Boucle infinie suspectée');
+                if (++infinie > 100000) throw new Error('Boucle infinie');
             }
         } else if (isIf(statement)) {
             if (this.evaluate(statement.condition) !== 0) {
@@ -97,7 +97,7 @@ export class Interpreter {
         }
     }
 
-    // ---------- Expressions ----------
+    // Expressions
     evaluate(expr: Expression): number {
         if (isNumberLiteral(expr)) {
             return expr.value;
@@ -127,7 +127,7 @@ export class Interpreter {
                 case '+':  return l + r;
                 case '-':  return l - r;
                 case '*':  return l * r;
-                case '/':  return r === 0 ? 0 : l / r;
+                case '/':  if (r === 0) throw new Error('Division par 0'); return l / r;
                 case '<':  return l < r ? 1 : 0;
                 case '>':  return l > r ? 1 : 0;
                 case '<=': return l <= r ? 1 : 0;
@@ -153,16 +153,8 @@ export class Interpreter {
         return 0;
     }
 
-    // Distance au premier obstacle devant le robot
+    // Distance aux obstacle devant le robot
     private getDistance(): number {
-        const ray = this.scene.robot.getRay();
-        let min = Infinity;
-        for (const e of this.scene.entities) {
-            for (const p of e.intersect(ray)) {
-                const d = Math.hypot(p.x - this.scene.robot.pos.x, p.y - this.scene.robot.pos.y);
-                if (d < min) min = d;
-            }
-        }
-        return min === Infinity ? 0 : min;
+        return this.scene.robot.sensorDistance(1);
     }
 }

@@ -14,8 +14,9 @@ export class Robot implements Entities{
     scene:Scene;
     pos:Vector;
     size:Vector;
-    rad:number; // stored in radian
-    speed:number
+    rad:number;
+    speed:number;
+    debugRay?: { from: Vector; to: Vector; hit?: Vector };
   
     constructor(pos:Vector, size:Vector, angle:number, speed:number, scene:Scene) {
         this.pos = pos;
@@ -34,26 +35,55 @@ export class Robot implements Entities{
         this.scene.timestamps.push(new Timestamp(this.scene.time, this));
     }
 
+    // Simulaiton du sensors de distance devant le robot
+    sensorDistance(dir: number): number {
+        const angle = dir >= 0 ? this.rad : this.rad + Math.PI;
+        const front = this.pos.plus(Vector.fromAngle(angle, this.size.x / 2));
+        const ray = new Ray(front, Vector.fromAngle(angle, 10000));
+
+        let nearest = Infinity;
+        let hit: Vector | undefined;
+        for (const e of this.scene.entities) {
+            if (e.type === "Robot") continue;
+            for (const p of e.intersect(ray)) {
+                const dx = p.x - front.x, dy = p.y - front.y;
+                const forward = dx * Math.cos(angle) + dy * Math.sin(angle);
+                if (forward < 0) continue;
+                const d = Math.hypot(dx, dy);
+                if (d < nearest) { nearest = d; hit = p; }
+            }
+        }
+
+        this.debugRay = { from: front, to: front.plus(Vector.fromAngle(angle, 10000)), hit };
+        return nearest;
+    }
+
     move(dist: number): void {
-        this.pos = this.pos.plus(Vector.fromAngle(this.rad, dist).scale(-1));
-        this.scene.time += Math.abs(dist) / this.speed * 1000;   // durée en ms
+        // Detection de collision avec les murs
+        const dir = dist >= 0 ? 1 : -1;
+        const stopDistance = 30; // le robot s'arrête à 3 cm du mur
+        const free = Math.max(0, this.sensorDistance(dir) - stopDistance);
+        const real = Math.min(Math.abs(dist), free);
+
+        this.pos = this.pos.plus(Vector.fromAngle(this.rad, real * dir));
+        this.scene.time += real / this.speed * 1000;
         this.scene.timestamps.push(new Timestamp(this.scene.time, this));
     }
 
     side(dist: number): void {
-        this.pos = this.pos.plus(Vector.fromAngle(this.rad + Math.PI / 2, dist).scale(-1));
+        this.pos = this.pos.plus(Vector.fromAngle(this.rad + Math.PI / 2, dist));
         this.scene.time += Math.abs(dist) / this.speed * 1000;
         this.scene.timestamps.push(new Timestamp(this.scene.time, this));
     }
 
     getRay(){
-        return new Ray(this.pos, Vector.fromAngle(this.rad, 10000).scale(-1));
+        return new Ray(this.pos, Vector.fromAngle(this.rad, 10000));
     }
 }
 
 export class Timestamp extends Robot{
     time:number;
-
+    
     constructor(time:number, robot:Robot){
         super(robot.pos.scale(1), robot.size.scale(1), robot.rad, robot.speed, robot.scene);
         this.rad = robot.rad;
