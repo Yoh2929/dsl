@@ -55,10 +55,10 @@ describe('Compilation', () => {
             '}',
         ]);
         expect(body(code, 'square')).toEqual([
-            'rbMove(&Omni4WD::setCarAdvance, 300.0f);',
-            'rbRotate(&Omni4WD::setCarRotateRight, 90.0f);',
-            'rbMove(&Omni4WD::setCarAdvance, 300.0f);',
-            'rbRotate(&Omni4WD::setCarRotateRight, 90.0f);',
+            'Omni.setCarAdvance(0);', 'rbMove(300.0f);',
+            'Omni.setCarRotateRight(0);', 'rbRotate(90.0f);',
+            'Omni.setCarAdvance(0);', 'rbMove(300.0f);',
+            'Omni.setCarRotateRight(0);', 'rbRotate(90.0f);',
         ]);
     });
 
@@ -77,8 +77,8 @@ describe('Compilation', () => {
             'float v_time = (float)millis();',
             'while ((v_time < 60000.0f)) {',
             'float v_dist = (rbDistanceMm() / 10.0f);',
-            'rbMove(&Omni4WD::setCarAdvance, ((v_dist - 25.0f) * 10.0f));',
-            'rbRotate(&Omni4WD::setCarRotateRight, 90.0f);',
+            'Omni.setCarAdvance(0);', 'rbMove(((v_dist - 25.0f) * 10.0f));',
+            'Omni.setCarRotateRight(0);', 'rbRotate(90.0f);',
             'v_time = (float)millis();',
             '}',
         ]);
@@ -86,18 +86,18 @@ describe('Compilation', () => {
 
     test.each([
         // Un nombre reçoit une unité : résultat en mm
-        ['Forward 2 in m', 'rbMove(&Omni4WD::setCarAdvance, 2000.0f);'],
-        ['Backward 1.5 in cm', 'rbMove(&Omni4WD::setCarBackoff, 15.0f);'],
+        ['Forward 2 in m', 'Omni.setCarAdvance(0);', 'rbMove(2000.0f);'],
+        ['Backward 1.5 in cm', 'Omni.setCarBackoff(0);', 'rbMove(15.0f);'],
         ['var number x = 30 in cm', 'float v_x = 300.0f;'],
         // Une longueur est convertie dans l'unité demandée
         ['var number x = getDistance()', 'float v_x = rbDistanceMm();'],
         ['var number x = getDistance() in mm', 'float v_x = rbDistanceMm();'],
         ['var number x = getDistance() - (5 in cm) in cm', 'float v_x = ((rbDistanceMm() - 50.0f) / 10.0f);'],
         // Une commande attend des mm : la conversion n'a pas d'effet
-        ['Forward getDistance() in cm', 'rbMove(&Omni4WD::setCarAdvance, rbDistanceMm());'],
-        ['Forward (getDistance() in cm) - 25 in cm', 'rbMove(&Omni4WD::setCarAdvance, (((rbDistanceMm() / 10.0f) - 25.0f) * 10.0f));'],
-    ])('unités : %s', async (source, expected) => {
-        expect(await compileEntry(source)).toEqual([expected]);
+        ['Forward getDistance() in cm', 'Omni.setCarAdvance(0);', 'rbMove(rbDistanceMm());'],
+        ['Forward (getDistance() in cm) - 25 in cm', 'Omni.setCarAdvance(0);', 'rbMove((((rbDistanceMm() / 10.0f) - 25.0f) * 10.0f));'],
+    ])('unités : %s', async (source, ...expected) => {
+        expect(await compileEntry(source)).toEqual(expected);
     });
 
     test('if / else, return, paramètres et opérateurs', async () => {
@@ -120,11 +120,16 @@ describe('Compilation', () => {
     });
 
     test.each([
-        ['Left 1', 'rbMove(&Omni4WD::setCarLeft, 1.0f);'],
-        ['Right 1', 'rbMove(&Omni4WD::setCarRight, 1.0f);'],
-        ['CounterClock 45', 'rbRotate(&Omni4WD::setCarRotateLeft, 45.0f);'],
-    ])("appelle la fonction d'Omni4WD : %s", async (source, expected) => {
-        expect(await compileEntry(source)).toEqual([expected]);
+        ['Left 1', 'Omni.setCarLeft(0);', 'rbMove(1.0f);'],
+        ['Right 1', 'Omni.setCarRight(0);', 'rbMove(1.0f);'],
+        ['CounterClock 45', 'Omni.setCarRotateLeft(0);', 'rbRotate(45.0f);'],
+    ])("appelle la fonction d'Omni4WD : %s", async (source, ...expected) => {
+        expect(await compileEntry(source)).toEqual(expected);
+    });
+
+    test('une fonction utilisée comme distance est appelée avant de choisir la direction', async () => {
+        const code = await compile('let number f() { Left 10 return 50 } let void entry() { Forward f() }');
+        expect(body(code)).toEqual(['rbValue = f_f();', 'Omni.setCarAdvance(0);', 'rbMove(rbValue);']);
     });
 
     test('réglages du robot', async () => {

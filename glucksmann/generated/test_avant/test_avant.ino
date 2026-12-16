@@ -23,14 +23,15 @@ Omni4WD Omni(&wheel1, &wheel2, &wheel3, &wheel4, 214);
 
 #define RAMP 300        // accélération et freinage (ms)
 float rbSpeed = 100;    // modifiée par setSpeed
+float rbValue;          // distance ou angle calculé par une fonction du programme
 
-// Distance négative : même action avec une vitesse négative.
-void rbMove(int (Omni4WD::*action)(int), float mm, int maxSpeed = 300) {
+// Roule de mm dans la direction choisie juste avant (setCarAdvance, setCarLeft...).
+// Distance négative : vitesse négative.
+void rbMove(float mm, int maxSpeed = 300) {
   int speed = min(min(rbSpeed, maxSpeed), fabs(mm) * 1000 / RAMP);
   if (speed <= 0) return;
   unsigned long ms = fabs(mm) * 1000 / speed - RAMP;
 
-  (Omni.*action)(0);
   Omni.setCarSpeedMMPS(mm > 0 ? speed : -speed, RAMP);
   for (; ms > 60000; ms -= 60000) Omni.delayMS(60000);
   Omni.delayMS(ms);
@@ -45,8 +46,8 @@ void rbMove(int (Omni4WD::*action)(int), float mm, int maxSpeed = 300) {
 }
 
 // Tourner de 1 degré = parcourir PI / 180 * 214 / 2 * racine(2) = 2,64 mm.
-void rbRotate(int (Omni4WD::*action)(int), float deg) {
-  rbMove(action, deg * 2.641, 212);
+void rbRotate(float deg) {
+  rbMove(deg * 2.641, 212);
 }
 
 void f_pause(float v_ms) {
@@ -58,9 +59,11 @@ void f_pause(float v_ms) {
 void f_entry() {
   rbSpeed = 100.0f;
   f_pause(3000.0f);
-  rbMove(&Omni4WD::setCarAdvance, 500.0f);
+  Omni.setCarAdvance(0);
+  rbMove(500.0f);
   f_pause(3000.0f);
-  rbMove(&Omni4WD::setCarBackoff, 500.0f);
+  Omni.setCarBackoff(0);
+  rbMove(500.0f);
 }
 
 void setup() {
