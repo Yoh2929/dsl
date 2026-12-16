@@ -1,0 +1,10 @@
+// Spirale carrée vers l'intérieur : le côté perd 10 cm à chaque virage (80, 70, ... 10)
+let void entry() {
+    var number cote = 80
+    setSpeed(300 in mm)
+    loop cote > 0 {
+        Forward cote in cm
+        Clock 90
+        cote = cote - 10
+    }
+}

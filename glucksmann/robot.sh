@@ -16,7 +16,7 @@ NOM="$(basename "$SOURCE" .glucksmann | tr -d '.-')"
 SKETCH="generated/$NOM"
 
 node ./bin/cli.js compile "$SOURCE" -d generated
-grep -E '^ *rbSetSpeed\(.*f\);' "$SKETCH/$NOM.ino" || true
+grep -E '^ +rbSpeed = .*f;' "$SKETCH/$NOM.ino" || true
 # Identifiant unique : le robot reconnaît un nouvel envoi et attend RESET.
 "$CLI" compile -b "$CARTE" --build-property "compiler.cpp.extra_flags=-DRB_BUILD_ID=$(date +%s)UL" "$SKETCH"
 if [ "$VERIF" = 1 ]; then echo "Vérification OK, rien n'a été envoyé."; exit 0; fi

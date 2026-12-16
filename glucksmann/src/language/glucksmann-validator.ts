@@ -186,7 +186,7 @@ export class GlucksmannValidator {
         }
     }
 
-    // Les paramètres d'une fonction doivent avoir des noms différents
+    // Les paramètres d'une fonction doivent avoir des noms différents, et ne pas être redéclarés dans son corps
     checkParameterNames(func: FunctionDef, accept: ValidationAcceptor): void {
         const names = new Set<string>();
         for (const param of func.params) {
@@ -194,6 +194,11 @@ export class GlucksmannValidator {
                 accept('error', `Le paramètre '${param.name}' est déjà défini.`, { node: param, property: 'name' });
             }
             names.add(param.name);
+        }
+        for (const decl of func.body.statements.filter(isVariableDeclaration)) {
+            if (names.has(decl.name)) {
+                accept('error', `La variable '${decl.name}' a le même nom qu'un paramètre.`, { node: decl, property: 'name' });
+            }
         }
     }
 

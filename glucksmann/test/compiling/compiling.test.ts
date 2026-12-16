@@ -47,7 +47,7 @@ describe('Compilation', () => {
             }
         `);
         expect(body(code)).toEqual([
-            'rbSetSpeed(150.0f);',
+            'rbSpeed = 150.0f;',
             'float v_count = 0.0f;',
             'while ((v_count < 5.0f)) {',
             'v_count = (v_count + 1.0f);',
@@ -55,10 +55,10 @@ describe('Compilation', () => {
             '}',
         ]);
         expect(body(code, 'square')).toEqual([
-            'rbMove(RB_FORWARD, 300.0f);',
-            'rbRotate(RB_CLOCKWISE, 90.0f);',
-            'rbMove(RB_FORWARD, 300.0f);',
-            'rbRotate(RB_CLOCKWISE, 90.0f);',
+            'rbMove(&Omni4WD::setCarAdvance, 300.0f);',
+            'rbRotate(&Omni4WD::setCarRotateRight, 90.0f);',
+            'rbMove(&Omni4WD::setCarAdvance, 300.0f);',
+            'rbRotate(&Omni4WD::setCarRotateRight, 90.0f);',
         ]);
     });
 
@@ -73,29 +73,29 @@ describe('Compilation', () => {
                 time = getTimestamp()
             }
         `)).toEqual([
-            'rbSetSpeed(200.0f);',
-            'float v_time = rbTimestampMs();',
+            'rbSpeed = 200.0f;',
+            'float v_time = (float)millis();',
             'while ((v_time < 60000.0f)) {',
             'float v_dist = (rbDistanceMm() / 10.0f);',
-            'rbMove(RB_FORWARD, ((v_dist - 25.0f) * 10.0f));',
-            'rbRotate(RB_CLOCKWISE, 90.0f);',
-            'v_time = rbTimestampMs();',
+            'rbMove(&Omni4WD::setCarAdvance, ((v_dist - 25.0f) * 10.0f));',
+            'rbRotate(&Omni4WD::setCarRotateRight, 90.0f);',
+            'v_time = (float)millis();',
             '}',
         ]);
     });
 
     test.each([
         // Un nombre reçoit une unité : résultat en mm
-        ['Forward 2 in m', 'rbMove(RB_FORWARD, 2000.0f);'],
-        ['Backward 1.5 in cm', 'rbMove(RB_BACKWARD, 15.0f);'],
+        ['Forward 2 in m', 'rbMove(&Omni4WD::setCarAdvance, 2000.0f);'],
+        ['Backward 1.5 in cm', 'rbMove(&Omni4WD::setCarBackoff, 15.0f);'],
         ['var number x = 30 in cm', 'float v_x = 300.0f;'],
         // Une longueur est convertie dans l'unité demandée
         ['var number x = getDistance()', 'float v_x = rbDistanceMm();'],
         ['var number x = getDistance() in mm', 'float v_x = rbDistanceMm();'],
         ['var number x = getDistance() - (5 in cm) in cm', 'float v_x = ((rbDistanceMm() - 50.0f) / 10.0f);'],
         // Une commande attend des mm : la conversion n'a pas d'effet
-        ['Forward getDistance() in cm', 'rbMove(RB_FORWARD, rbDistanceMm());'],
-        ['Forward (getDistance() in cm) - 25 in cm', 'rbMove(RB_FORWARD, (((rbDistanceMm() / 10.0f) - 25.0f) * 10.0f));'],
+        ['Forward getDistance() in cm', 'rbMove(&Omni4WD::setCarAdvance, rbDistanceMm());'],
+        ['Forward (getDistance() in cm) - 25 in cm', 'rbMove(&Omni4WD::setCarAdvance, (((rbDistanceMm() / 10.0f) - 25.0f) * 10.0f));'],
     ])('unités : %s', async (source, expected) => {
         expect(await compileEntry(source)).toEqual([expected]);
     });
@@ -107,7 +107,7 @@ describe('Compilation', () => {
             }
             let void entry() { pick(pick(1, true), false) }
         `);
-        expect(code).toContain('float f_pick(float, bool);');
+        expect(code).toContain('float f_pick(float v_a, bool v_b) {');
         expect(body(code, 'pick')).toEqual([
             'if ((v_b && (!(v_a >= 2.0f)))) {',
             'return (-v_a);',
@@ -119,32 +119,34 @@ describe('Compilation', () => {
         expect(body(code)).toEqual(['f_pick(f_pick(1.0f, true), false);']);
     });
 
-    test('géométrie et vitesse maximale du robot', async () => {
-        const code = await compile('let void entry() { }');
-        expect(code).toContain('#define RB_WHEELSPAN_MM 214 ');
-        expect(code).toContain('#define RB_MAX_SPEED_MMPS 300 ');
+    test.each([
+        ['Left 1', 'rbMove(&Omni4WD::setCarLeft, 1.0f);'],
+        ['Right 1', 'rbMove(&Omni4WD::setCarRight, 1.0f);'],
+        ['CounterClock 45', 'rbRotate(&Omni4WD::setCarRotateLeft, 45.0f);'],
+    ])("appelle la fonction d'Omni4WD : %s", async (source, expected) => {
+        expect(await compileEntry(source)).toEqual([expected]);
     });
 
-    test("à l'arrêt, les moteurs sont coupés et le PID ne tourne plus", async () => {
-        const code = await compile('let void entry() { Forward 10 in cm }');
-        expect(code).not.toContain('PIDRegulate');
-        expect(code.slice(code.indexOf('void rbDrive('), code.indexOf('void rbMove('))).toContain('rbHalt();');
-        expect(code.slice(code.indexOf('void loop()'))).not.toContain('delayMS');
+    test('réglages du robot', async () => {
+        const code = await compile('let void entry() { }');
+        expect(code.match(/MotorWheel wheel[1-4]\(.*, 13, 183\);/g)).toHaveLength(4);
+        expect(code).toContain('Omni4WD Omni(&wheel1, &wheel2, &wheel3, &wheel4, 214);');
+    });
+
+    test("le code du capteur n'est généré que s'il est utilisé", async () => {
+        expect(await compile('let void entry() { }')).not.toContain('rbDistanceMm');
+        expect(await compile('let void entry() { Forward getDistance() }')).toContain('float rbDistanceMm() {');
+    });
+
+    test('les moteurs sont coupés après chaque mouvement', async () => {
+        const code = await compile('let void entry() { }');
+        expect(code.match(/wheel[1-4]\.runPWM\(0, DIR_ADVANCE\); irq[1-4]\.speedPPS = 0;/g)).toHaveLength(4);
     });
 
     test("après un envoi, le robot attend RESET avant d'exécuter entry", async () => {
         const code = await compile('let void entry() { }');
-        expect(code).toContain('#define RB_WAIT_RESET 1 ');
-        const loop = code.slice(code.indexOf('void loop()'));
-        expect(loop.indexOf('if (!rbReady) return;')).toBeGreaterThan(0);
-        expect(loop.indexOf('if (!rbReady) return;')).toBeLessThan(loop.indexOf('f_entry();'));
-    });
-
-    test('compensation des réglages moteur absents de MotorWheel.cpp', async () => {
-        const code = await compile('let void entry() { }');
-        expect(code).toContain('#define RB_WHEEL_RATIO 13 ');
-        expect(code).toContain('#define RB_WHEEL_CIR_MM 183 ');
-        expect(code).toContain('#define RB_PID_KC 0.31f ');
-        expect(code.match(/, RB_WHEEL_RATIO, RB_WHEEL_CIR_MM\);/g)).toHaveLength(4);
+        const setup = code.slice(code.indexOf('void setup()'));
+        expect(setup.indexOf('return;')).toBeGreaterThan(setup.indexOf('#ifdef RB_BUILD_ID'));
+        expect(setup.indexOf('f_entry();')).toBeGreaterThan(setup.indexOf('return;'));
     });
 });
