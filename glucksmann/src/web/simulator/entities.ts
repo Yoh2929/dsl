@@ -61,7 +61,7 @@ export class Robot implements Entities{
     move(dist: number): void {
         // Detection de collision avec les murs
         const dir = dist >= 0 ? 1 : -1;
-        const stopDistance = 30; // le robot s'arrête à 3 cm du mur
+        const stopDistance = 30; // 3cm du mur
         const free = Math.max(0, this.sensorDistance(dir) - stopDistance);
         const real = Math.min(Math.abs(dist), free);
 
